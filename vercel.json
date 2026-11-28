@@ -91,5 +91,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/f/:slug",
+      "destination": "https://zenith-dash-production.up.railway.app/og/f/:slug"
+    }
   ]
 }
