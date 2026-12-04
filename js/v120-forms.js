@@ -688,6 +688,7 @@
     return true;
   }
   window.zfPublicBoot=publicBoot;
+  Object.assign(ZF,{sheet,closeSheet,shareSheet,renderThanks,fieldInput,IC,money,tr,sw,isPme,apiRoot});
   if(typeof checkSectorPublicViews==="function"){
     const _c=checkSectorPublicViews;
     checkSectorPublicViews=async function(){if(await publicBoot())return true;return _c.apply(this,arguments);};

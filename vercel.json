@@ -96,6 +96,10 @@
     {
       "source": "/f/:slug",
       "destination": "https://zenith-dash-production.up.railway.app/og/f/:slug"
+    },
+    {
+      "source": "/p/:slug",
+      "destination": "https://zenith-dash-production.up.railway.app/og/p/:slug"
     }
   ]
 }
