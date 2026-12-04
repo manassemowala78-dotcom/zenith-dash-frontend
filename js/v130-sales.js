@@ -77,15 +77,33 @@
     ZS.ed={pid,id:link?link.id:null,title:link?link.title:(first||t("zs_def_title")),items:link?link.items.map(i=>i.product_id):[],
       cover:link?link.cover:0,show_stock:link?link.show_stock:true,multi:link?link.multi:true,soldout_block:link?link.soldout_block:true,
       form_id:null,status:link?link.status:"active",media:post.media||[],prods,forms,zones};
+    const med=ZS.ed.media,all=med.map((_,i)=>i);
+    if(link&&Array.isArray(link.images)&&link.images.length){
+      ZS.ed.images=link.images.filter(i=>i>=0&&i<med.length);
+    }else{
+      const cov=link?(link.cover||0):0;
+      ZS.ed.images=(med[cov]&&med[cov].kind==="image")?[cov].concat(all.filter(i=>i!==cov)):all.slice();
+    }
+    if(!ZS.ed.images.length)ZS.ed.images=all.slice();
     renderEdit();
   }
   function renderEdit(){
     const e=ZS.ed;const byId=Object.fromEntries(e.prods.map(p=>[p.id,p]));
-    const thumbs=e.media.map((m,i)=>`<button type="button" class="zs-th${i===e.cover?" on":""}${m.kind==="video"?" vid":""}" data-cov="${i}" ${m.kind==="video"?"disabled":""} aria-label="${esc(tr("zs_cover_n",{n:i+1}))}">${m.kind==="video"?`<video src="${esc(m.url||"")}" muted preload="metadata"></video><i>▶</i>`:`<img src="${esc(m.url||"")}" alt="">`}</button>`).join("");
+    const inc=new Set(e.images),coverI=e.images[0];
+    const incImgs=e.images.filter(j=>e.media[j]&&e.media[j].kind==="image");
+    const thumbs=e.media.map((m,i)=>{
+      const on=inc.has(i),isCov=i===coverI;
+      const canRm=on&&!(m.kind==="image"&&incImgs.length<=1);
+      return `<div class="zs-th2${isCov?" cov":""}${on?"":" off"}${m.kind==="video"?" vid":""}" data-th="${i}" role="button" tabindex="0" aria-label="${esc(tr("zs_cover_n",{n:i+1}))}">`
+        +(m.kind==="video"?`<video src="${esc(m.url||"")}" muted preload="metadata"></video><i class="zs-play">▶</i>`:`<img src="${esc(m.url||"")}" alt="">`)
+        +(isCov?`<span class="zs-cov">${esc(t("zs_cover_badge"))}</span>`:on?`<span class="zs-chk">✓</span>`:`<span class="zs-plus">+</span>`)
+        +(canRm?`<button type="button" class="zs-rmimg" data-rmimg="${i}" aria-label="${esc(t("zs_remove_photo"))}">×</button>`:"")
+        +`</div>`;
+    }).join("");
     const items=e.items.map(id=>{const p=byId[id];if(!p)return "";return `<div class="zs-it"><div><b>${esc(p.name)}</b><small>${esc(money(p.unit_price,p.currency))} · ${esc(tr("zs_stock_n",{n:Math.max(0,Math.floor(p.stock_qty||0))}))}</small></div><button type="button" class="zs-x" data-rm="${esc(id)}" aria-label="${esc(t("zs_remove"))}">${IC("x")}</button></div>`;}).join("");
     const zc=(e.zones.zones||[]).length;
     const ov=sheet(`<div class="zf-sh-t">${esc(t("zs_ed_t"))}</div><div class="zs-sub">${esc(tr("zs_media_n",{n:e.media.length}))}</div>
-      <div class="zs-ths">${thumbs}</div><div class="zs-hint">${esc(t("zs_cover_hint"))}</div>
+      <div class="zs-ths">${thumbs}</div><div class="zs-hint">${esc(t("zs_media_hint"))}</div>
       <label class="zs-l"><span>${esc(t("zs_name"))}</span><input id="zs-title" maxlength="200" value="${esc(e.title)}"></label>
       <div class="zs-lbl">${esc(t("zs_products"))}</div><div class="zs-items">${items||`<div class="zs-empty">${esc(t("zs_no_products"))}</div>`}</div>
       <button type="button" class="zs-add" data-act="pick">${IC("plus")}<span>${esc(t("zs_add_product"))}</span></button>
@@ -97,7 +115,21 @@
       <div class="zf-err" role="alert" hidden></div>
       <button type="button" class="btn btn-g zf-full" data-act="save">${IC("link")}<span>${esc(e.id?t("zs_save"):t("zs_create"))}</span></button>
       ${e.id?`<button type="button" class="zf-link zs-red" data-act="del">${esc(t("zs_delete"))}</button>`:""}`,"zf-tall");
-    ov.querySelectorAll("[data-cov]").forEach(b=>b.addEventListener("click",()=>{e.title=ov.querySelector("#zs-title").value;e.cover=+b.dataset.cov;renderEdit();}));
+    const ensureCover=a=>{if(a.length&&e.media[a[0]]&&e.media[a[0]].kind!=="image"){const fi=a.findIndex(j=>e.media[j]&&e.media[j].kind==="image");if(fi>0)a=[a[fi]].concat(a.filter((_,k)=>k!==fi));}return a;};
+    ov.querySelectorAll("[data-th]").forEach(el=>el.addEventListener("click",ev=>{
+      if(ev.target.closest("[data-rmimg]"))return;
+      e.title=ov.querySelector("#zs-title").value;
+      const i=+el.dataset.th,m=e.media[i];
+      if(!e.images.includes(i))e.images=ensureCover(e.images.concat(i));
+      else if(m.kind==="image")e.images=[i].concat(e.images.filter(x=>x!==i));
+      renderEdit();
+    }));
+    ov.querySelectorAll("[data-rmimg]").forEach(b=>b.addEventListener("click",ev=>{
+      ev.stopPropagation();e.title=ov.querySelector("#zs-title").value;
+      const i=+b.dataset.rmimg,imgs=e.images.filter(x=>x!==i);
+      if(!imgs.some(j=>e.media[j]&&e.media[j].kind==="image"))return;
+      e.images=ensureCover(imgs);renderEdit();
+    }));
     ov.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{e.title=ov.querySelector("#zs-title").value;e.items=e.items.filter(x=>x!==b.dataset.rm);renderEdit();}));
     ov.querySelectorAll(".zf-sw[data-k]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;e[k]=!e[k];b.classList.toggle("on",e[k]);b.setAttribute("aria-checked",String(e[k]));}));
     ov.querySelector("#zs-form").addEventListener("change",x=>{e.form_id=x.target.value||null;});
@@ -113,7 +145,7 @@
       if(e.title.length<2){err.textContent=t("zs_err_title");err.hidden=false;return;}
       if(!e.items.length){err.textContent=t("zs_err_items");err.hidden=false;return;}
       const b=ev.currentTarget;b.disabled=true;
-      const body={post_id:e.pid,title:e.title,items:e.items,cover:e.cover,show_stock:e.show_stock,multi:e.multi,soldout_block:e.soldout_block,form_id:e.form_id,status:e.status};
+      const body={post_id:e.pid,title:e.title,items:e.items,cover:e.images[0]||0,images:e.images,show_stock:e.show_stock,multi:e.multi,soldout_block:e.soldout_block,form_id:e.form_id,status:e.status};
       try{
         const l=e.id?await api("PUT",`/sale-links/${encodeURIComponent(e.id)}`,body):await api("POST","/sale-links",body);
         await loadLinks(true);repaintFeed();shareLink(l,true);
@@ -162,7 +194,7 @@
       <button type="button" class="zs-tile" onclick="navigate('zones')">${IC("truck")}<b>${esc(t("zs_zones"))}</b><small>${esc(t("zs_zones_s"))}</small></button></div></div>`;
     el.querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click",()=>{const l=ls.find(x=>x.id===b.dataset.share);if(l)shareLink(l);}));
     el.querySelectorAll("[data-pause]").forEach(b=>b.addEventListener("click",async()=>{const l=ls.find(x=>x.id===b.dataset.pause);if(!l)return;
-      try{await api("PUT",`/sale-links/${encodeURIComponent(l.id)}`,{post_id:l.post_id,title:l.title,items:l.items.map(i=>i.product_id),cover:l.cover,show_stock:l.show_stock,multi:l.multi,soldout_block:l.soldout_block,status:l.status==="active"?"paused":"active"});pageLinks();}
+      try{await api("PUT",`/sale-links/${encodeURIComponent(l.id)}`,{post_id:l.post_id,title:l.title,items:l.items.map(i=>i.product_id),cover:l.cover,images:l.images||undefined,show_stock:l.show_stock,multi:l.multi,soldout_block:l.soldout_block,status:l.status==="active"?"paused":"active"});pageLinks();}
       catch(x){showToast(x.message,"error");}}));
   }
   const KINDS=[["black_friday","zs_k_bf"],["christmas","zs_k_xmas"],["mothers_day","zs_k_mum"],["other","zs_k_other"]];
