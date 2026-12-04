@@ -553,6 +553,25 @@ async function handleLogin(e){
   }
   catch(err){showErr("login-err",err.message);btn.innerHTML='<i class="ti ti-login"></i> Se connecter';btn.disabled=false;}
 }
+function regCurFromCountry(userTouched){
+  const cs=document.getElementById("reg-country"),cu=document.getElementById("reg-currency"),note=document.getElementById("reg-cur-note");
+  if(!cs||!cu)return;
+  const cur=(typeof COUNTRY_CUR==="object"&&COUNTRY_CUR[cs.value])||"USD";
+  cu.value=cur;
+  if(note)note.textContent=(typeof t==="function"?t("ob_currency_x"):"Choisie d'après ton pays — modifiable");
+  if(userTouched)cu.dataset.auto="1";
+}
+function initRegCurrency(){
+  const cs=document.getElementById("reg-country"),cu=document.getElementById("reg-currency");
+  if(!cs||!cu)return;
+  const src=document.getElementById("prof-country");
+  if(src&&!cs.options.length)cs.innerHTML=src.innerHTML;
+  if(typeof CURRENCIES!=="undefined"&&!cu.options.length){
+    cu.innerHTML=CURRENCIES.map(c=>`<option value="${c}">${c} — ${(typeof CUR_NAMES==="object"&&CUR_NAMES[c])||c}</option>`).join("");
+  }
+  if(!cs.value)cs.value="CD";
+  regCurFromCountry(false);
+}
 async function handleRegister(e){
   e.preventDefault();
   showErr("reg-err","");
@@ -563,7 +582,8 @@ async function handleRegister(e){
     await register({name:document.getElementById("reg-name").value,email:document.getElementById("reg-email").value,
       password:document.getElementById("reg-password").value,company_name:isClient?null:(document.getElementById("reg-company").value||null),
       referral_code:isClient?null:(document.getElementById("reg-referral").value.trim()||null),birth_date:registerBirthValue(),accept_terms:true,
-      sector:isClient?null:(typeof _regSector==="string"?_regSector:"pme"),account_type:isClient?"client":"manager"});
+      sector:isClient?null:(typeof _regSector==="string"?_regSector:"pme"),account_type:isClient?"client":"manager",
+      country:document.getElementById("reg-country")?.value||"CD",currency:isClient?null:(document.getElementById("reg-currency")?.value||null)});
     window._zdJustRegistered=true;
   }catch(err){showErr("reg-err",err.message);btn.innerHTML=label;btn.disabled=false;return;}
   try{await zdOnboard();}catch(_){}
@@ -574,6 +594,7 @@ function showAuthTab(tab){
   document.querySelectorAll(".auth-tab").forEach(b=>b.classList.remove("active"));
   document.getElementById(`tab-${tab}`).style.display="block";
   document.querySelector(`[data-tab="${tab}"]`).classList.add("active");
+  if(tab==="register"){try{initRegCurrency();}catch(_){}}
 }
 function doLogout(){offlineCacheClear();document.body.classList.remove("zd-app-visible");hideInstallBanner();toggleQuickActions(false);logout();State.restricted=false;applyRestrictedUI();disconnectMessagingWS();if(_expiryInterval){clearInterval(_expiryInterval);_expiryInterval=null;}document.getElementById("app-screen").style.display="none";document.getElementById("blocked-screen").style.display="none";document.getElementById("auth-screen").style.display="flex";document.querySelector(".bottom-nav")?.classList.remove("show");try{showAuthTab("login");showLogin2faStep(false);}catch(_){}}
 

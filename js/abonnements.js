@@ -26,6 +26,8 @@ function abRegRole(role){
   document.querySelectorAll("#reg-roles .reg-role").forEach(b=>b.setAttribute("aria-checked",b.dataset.role===_regAccountType?"true":"false"));
   const isC=_regAccountType==="client";
   ["reg-company","reg-referral"].forEach(id=>{const g=document.getElementById(id)?.closest(".fgrp");if(g)g.style.display=isC?"none":"";});
+  ["reg-country-grp","reg-currency-grp"].forEach(id=>{const g=document.getElementById(id);if(g)g.style.display=isC?"none":"";});
+  try{if(typeof initRegCurrency==="function")initRegCurrency();}catch(_){}
   const sg=document.getElementById("reg-sector-grid")?.closest(".fgrp");if(sg)sg.style.display=isC?"none":"";
   const lbl=document.querySelector("#reg-btn span");if(lbl){lbl.removeAttribute("data-i18n");lbl.textContent=t(isC?"reg_btn_client":"reg_btn_manager");}
   const ic=document.querySelector("#reg-btn i");if(ic)ic.className="ti "+(isC?"ti-user-plus":"ti-rocket");

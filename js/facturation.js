@@ -1,4 +1,7 @@
-const CURRENCIES=["USD","CDF","MAD","EUR"];
+const CURRENCIES=["USD","CDF","XAF","XOF","MAD","NGN","GHS","KES","ZAR","RWF","TZS","UGX","AOA","EUR","GBP","CAD"];
+const CUR_NAMES={USD:"Dollar américain",CDF:"Franc congolais (FC)",XAF:"Franc CFA (Afrique centrale)",XOF:"Franc CFA (Afrique de l'Ouest)",MAD:"Dirham marocain",NGN:"Naira nigérian",GHS:"Cedi ghanéen",KES:"Shilling kényan",ZAR:"Rand sud-africain",RWF:"Franc rwandais",TZS:"Shilling tanzanien",UGX:"Shilling ougandais",AOA:"Kwanza angolais",EUR:"Euro",GBP:"Livre sterling",CAD:"Dollar canadien"};
+const COUNTRY_CUR={CD:"CDF",CG:"XAF",CM:"XAF",GA:"XAF",TD:"XAF",CF:"XAF",GQ:"XAF",SN:"XOF",CI:"XOF",BJ:"XOF",ML:"XOF",BF:"XOF",TG:"XOF",NE:"XOF",GW:"XOF",MA:"MAD",NG:"NGN",GH:"GHS",KE:"KES",ZA:"ZAR",RW:"RWF",TZ:"TZS",UG:"UGX",AO:"AOA",FR:"EUR",BE:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",PT:"EUR",NL:"EUR",GB:"GBP",US:"USD",CA:"CAD"};
+function curDisp(c){return c==="CDF"?"FC":c;}
 let _rates={USD:1};let _ratesEnabled=false;
 function fmtMoney(amount,cur){
   cur=cur||"USD";
