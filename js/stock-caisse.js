@@ -32,7 +32,7 @@ async function submitProduct(){
   const name=document.getElementById("prod-name").value;
   if(!name){flagMissingFields([document.getElementById("prod-name")]);return;}
   try{
-    const r=await api("POST","/stock/products",{name,sku:document.getElementById("prod-sku").value||null,barcode:document.getElementById("prod-barcode").value||null,
+    const r=await api("POST","/stock/products",{name,sku:(document.getElementById("prod-sku")?.value)||null,barcode:(document.getElementById("prod-barcode")?.value)||null,
       category:document.getElementById("prod-cat").value||null,unit:document.getElementById("prod-unit").value,
       unit_price:parseFloat(document.getElementById("prod-price").value||0),cost_price:parseFloat(document.getElementById("prod-cost").value||0),
       stock_qty:parseFloat(document.getElementById("prod-qty").value||0),stock_min:parseFloat(document.getElementById("prod-min").value||0),

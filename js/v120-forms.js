@@ -388,7 +388,21 @@
     });
   }
   /* ════════ 2. COMMANDES REÇUES ════════ */
-  const TABS=[["call","zf_tab_call"],["requests","zf_tab_requests"],["callback","zf_tab_callback"],["confirmed","zf_tab_confirmed"],["shipping","zf_tab_shipping"],["done","zf_tab_done"],["closed","zf_tab_closed"]];
+  const ZLUNDO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>';
+  async function zlAssignSheet(o){
+    let list=[];try{list=(await api("GET","/couriers")).couriers||[];}catch(e){showToast(e.message,"error");return;}
+    const avail=list.filter(c=>c.status!=="disabled");
+    const body=avail.length?avail.map(c=>`<button type="button" class="zf-opt" data-c="${esc(c.id)}"><span class="zf-opt-b"><b>${esc(c.name)}</b><small>${esc(c.phone)}${c.en_route?` · ${esc(t("zl_en_route"))}`:c.status==="invited"?` · ${esc(t("zl_st_invited"))}`:""}</small></span></button>`).join(""):`<div class="zf-empty">${esc(t("zl_none_yet"))}</div>`;
+    const ov=sheet(`<div class="zf-sh-t">${esc(t("zl_assign"))}</div><p class="zf-sh-s">${esc(t("zl_assign_s"))}</p>${body}
+      ${o.courier?`<button type="button" class="zf-link zf-danger" data-zl-unassign>${esc(t("zl_unassign"))}</button>`:""}
+      <button type="button" class="btn btn-o zf-full" data-zl-managecour>${esc(t("zl_manage"))}</button>
+      <button type="button" class="btn btn-o zf-full" data-back>${esc(t("zf_cancel"))}</button>`);
+    ov.querySelector("[data-back]").addEventListener("click",()=>openOrder(o.id));
+    ov.querySelector("[data-zl-managecour]").addEventListener("click",()=>{closeSheet();navigate("couriers");});
+    ov.querySelector("[data-zl-unassign]")?.addEventListener("click",async()=>{try{await api("POST",`/orders/${o.id}/unassign`);showToast(t("zl_unassigned"));closeSheet();refreshAfter();}catch(e){showToast(e.message,"error");}});
+    ov.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;try{await api("POST",`/orders/${o.id}/assign`,{courier_id:b.dataset.c});showToast(t("zl_assigned_ok"));closeSheet();refreshAfter();}catch(e){b.disabled=false;showToast(e.message,"error");}}));
+  }
+  const TABS=[["all","zf_tab_all"],["call","zf_tab_call"],["requests","zf_tab_requests"],["callback","zf_tab_callback"],["confirmed","zf_tab_confirmed"],["shipping","zf_tab_shipping"],["done","zf_tab_done"],["closed","zf_tab_closed"]];
   function statusTag(o){
     if(o.status==="new")return o.duplicate_of?`<span class="zf-tag zf-bad">${esc(t("zf_st_dup"))}</span>`:`<span class="zf-tag zf-ok">${esc(t("zf_st_new"))}</span>`;
     if(o.status==="no_answer")return `<span class="zf-tag zf-warn">${esc(tr("zf_st_noans",{n:(o.attempts||[]).length}))}</span>`;
@@ -472,6 +486,8 @@
       <div class="zf-kvs"><div class="zf-kv"><span>${esc(t("zf_name"))}</span><b>${esc(o.name)}</b>${editable?`<button type="button" class="zf-link" data-fix="__name">${esc(t("zf_fix"))}</button>`:""}</div>${offer}${kv}${missing}</div>
       ${o.status==="cancelled"&&o.cancel_reason?`<div class="zf-note">${esc(t("zf_reason"))} : ${esc(t("zf_reason_"+String(o.cancel_reason).split(":")[0]))}</div>`:""}
       ${results}${flow}
+      ${(o.status==="confirmed"||o.status==="shipping")?`<div class="zf-sec-t">${esc(t("zl_delivery"))}</div><div class="zl-assign-box">${o.courier?`<div class="zl-assigned">${IC.truck}<div class="zl-as-t"><b>${esc(o.courier.name)}</b><small>${esc(t(o.courier.state==="en_route"?"zl_st_en_route":"zl_st_assigned"))}</small></div><button type="button" class="zf-link" data-zl-assign>${esc(t("zl_change"))}</button></div>`:`<button type="button" class="btn btn-o zf-full" data-zl-assign>${IC.truck}<span>${esc(t("zl_assign"))}</span></button>`}</div>`:""}
+      ${(o.status==="cancelled"||o.status==="returned")?`<button type="button" class="btn btn-g zf-full" data-zl-reopen><span class="zl-ic">${ZLUNDO}</span><span>${esc(t("zf_reopen"))}</span></button>`:""}
       ${o.status==="delivered"&&o.invoice_id?`<div class="zf-okbox">${IC.check}<span>${esc(t("zf_invoice_done"))}</span></div>`:""}
       <details class="zf-hist"><summary>${esc(t("zf_history"))}</summary><ul>${hist}</ul></details>
       <button type="button" class="zf-link ${o.blocked?"":"zf-danger"}" data-act="block">${esc(o.blocked?t("zf_unblock"):t("zf_block_num"))}</button>`,"zf-tall");
@@ -482,6 +498,11 @@
       catch(e){b.disabled=false;showToast(e.message,"error");}
     }));
     ov.querySelectorAll("[data-print1]").forEach(b=>b.addEventListener("click",()=>{closeSheet();printSheet([o.id]);}));
+    ov.querySelector("[data-zl-assign]")?.addEventListener("click",()=>zlAssignSheet(o));
+    ov.querySelector("[data-zl-reopen]")?.addEventListener("click",async b=>{
+      if(!confirmBox(t("zf_reopen_q")))return;
+      try{await api("POST",`/orders/${o.id}/reopen`);showToast(t("zf_reopened"));closeSheet();refreshAfter();}catch(e){showToast(e.message,"error");}
+    });
     ov.querySelectorAll("[data-fix]").forEach(b=>b.addEventListener("click",()=>fixSheet(o,b.dataset.fix)));
     ov.querySelector('[data-act="block"]').addEventListener("click",async()=>{
       try{if(o.blocked)await api("POST","/orders-blocked/remove",{phone:o.phone});else{if(!confirmBox(t("zf_block_q")))return;await api("POST","/orders-blocked",{phone:o.phone,label:o.name});}
@@ -666,9 +687,51 @@
       const steps=["received","confirmed","shipping","delivered"];const cur=j.step==="cancelled"?-1:steps.indexOf(j.step);
       root.innerHTML=`<div class="zfp zfp-sz-m"><header class="zfp-h"><div><b>${esc(j.company)}</b></div></header><main class="zfp-b"><h1>${esc(tr("zf_trk_t",{n:j.number}))}</h1><p class="zfp-d">${esc(j.title)}${j.offer?` · ${esc(j.offer)}`:""}</p>
         ${cur<0?`<div class="zfp-cancel">${esc(t("zf_trk_cancelled"))}</div>`:`<ol class="zfp-track">${steps.map((s,i)=>`<li class="${i<=cur?"on":""}"><span></span><b>${esc(t("zf_trk_"+s))}</b></li>`).join("")}</ol>`}
+        <div id="zfp-live"></div>
         ${j.kind==="product"?`<div class="zfp-recap"><div class="zfp-recap-t"><span>${esc(t("zf_pub_to_pay"))}</span><b>${esc(money(j.total,j.currency))}</b></div></div>`:""}</main></div>`;
+      if(j.step==="shipping")zlTrackLive(token);
     }catch(e){root.innerHTML=`<div class="zfp zfp-sz-m"><main class="zfp-b zfp-center"><h1>${esc(t("zf_pub_gone"))}</h1><p class="zfp-d">${esc(e.message)}</p></main></div>`;}
   }
+  let _zlMap=null,_zlMk=null,_zlLeaflet=null,_zlTimer=null;
+  function zlLoadLeaflet(){
+    if(_zlLeaflet!==null)return _zlLeaflet;
+    _zlLeaflet=new Promise((res)=>{
+      try{
+        const css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
+        const s=document.createElement("script");s.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        s.onload=()=>res(window.L||null);s.onerror=()=>res(null);document.head.appendChild(s);
+        setTimeout(()=>res(window.L||null),6000);
+      }catch(_){res(null);}
+    });
+    return _zlLeaflet;
+  }
+  async function zlTrackLive(token){
+    const slot=document.getElementById("zfp-live");if(!slot)return;
+    const poll=async()=>{
+      let j;try{const r=await fetch(`${API_BASE}/public/track/${encodeURIComponent(token)}/live`);j=await r.json();}catch(_){return;}
+      if(!document.getElementById("zfp-live"))return;
+      if(!j||!j.active){if(j&&j.step&&j.step!=="shipping"){if(_zlTimer)clearInterval(_zlTimer);renderTrack(document.getElementById("zf-pub"),token);}return;}
+      const name=j.courier||"";const upd=tr("zl_updated",{s:zlAgo(j.at)});
+      if(!slot.dataset.on){
+        slot.dataset.on="1";
+        slot.innerHTML=`<div class="zfp-live-h">${IC.truck}<b>${esc(tr("zl_trk_enroute",{n:name||t("zl_the_courier")}))}</b></div><div id="zfp-map" class="zfp-map"></div><p class="zfp-live-s" id="zfp-live-s">${esc(upd)}</p>`;
+        const L=await zlLoadLeaflet();
+        if(L&&document.getElementById("zfp-map")){
+          try{_zlMap=L.map("zfp-map",{zoomControl:true,attributionControl:true}).setView([j.lat,j.lng],14);
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(_zlMap);
+            _zlMk=L.circleMarker([j.lat,j.lng],{radius:9,color:"#2E6B45",fillColor:"#2E6B45",fillOpacity:.9}).addTo(_zlMap);
+          }catch(_){document.getElementById("zfp-map").style.display="none";}
+        }else if(document.getElementById("zfp-map")){document.getElementById("zfp-map").style.display="none";}
+      }else{
+        const s=document.getElementById("zfp-live-s");if(s)s.textContent=upd;
+        try{if(_zlMap&&_zlMk){_zlMk.setLatLng([j.lat,j.lng]);_zlMap.panTo([j.lat,j.lng]);}}catch(_){}
+      }
+    };
+    await poll();
+    if(_zlTimer)clearInterval(_zlTimer);
+    _zlTimer=setInterval(poll,12000);
+  }
+  function zlAgo(iso){try{const s=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/1000));return s<60?tr("zl_s_ago",{n:s}):tr("zl_min_ago",{n:Math.round(s/60)});}catch(_){return"";}}
   async function publicBoot(){
     const q=new URLSearchParams(location.search);const slug=q.get("f"),track=q.get("suivi");
     if(!slug&&!track)return false;

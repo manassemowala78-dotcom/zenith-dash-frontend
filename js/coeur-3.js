@@ -557,19 +557,30 @@ function regCurFromCountry(userTouched){
   const cs=document.getElementById("reg-country"),cu=document.getElementById("reg-currency"),note=document.getElementById("reg-cur-note");
   if(!cs||!cu)return;
   const cur=(typeof COUNTRY_CUR==="object"&&COUNTRY_CUR[cs.value])||"USD";
-  cu.value=cur;
+  if(cu.dataset.expanded){cu.value=cur;}
+  else{
+    const nm=(typeof CUR_NAMES==="object"&&CUR_NAMES[cur])||cur;
+    let opts=`<option value="${cur}">${cur} — ${nm}</option>`;
+    if(cur!=="USD")opts+=`<option value="USD">USD — ${(typeof CUR_NAMES==="object"&&CUR_NAMES["USD"])||"US Dollar"}</option>`;
+    opts+=`<option value="__more__">➕ ${typeof t==="function"?t("zl_more_cur"):"Voir plus de devises…"}</option>`;
+    cu.innerHTML=opts;cu.value=cur;
+  }
   if(note)note.textContent=(typeof t==="function"?t("ob_currency_x"):"Choisie d'après ton pays — modifiable");
   if(userTouched)cu.dataset.auto="1";
+}
+function zlRegCurExpand(){
+  const cu=document.getElementById("reg-currency");if(!cu||typeof CURRENCIES==="undefined")return;
+  const keep=cu.value;
+  cu.innerHTML=CURRENCIES.map(c=>`<option value="${c}">${c} — ${(typeof CUR_NAMES==="object"&&CUR_NAMES[c])||c}</option>`).join("");
+  cu.dataset.expanded="1";cu.value=(keep&&keep!=="__more__")?keep:"USD";
 }
 function initRegCurrency(){
   const cs=document.getElementById("reg-country"),cu=document.getElementById("reg-currency");
   if(!cs||!cu)return;
   const src=document.getElementById("prof-country");
   if(src&&!cs.options.length)cs.innerHTML=src.innerHTML;
-  if(typeof CURRENCIES!=="undefined"&&!cu.options.length){
-    cu.innerHTML=CURRENCIES.map(c=>`<option value="${c}">${c} — ${(typeof CUR_NAMES==="object"&&CUR_NAMES[c])||c}</option>`).join("");
-  }
   if(!cs.value)cs.value="CD";
+  if(!cu.dataset.wired){cu.dataset.wired="1";cu.addEventListener("change",function(){if(cu.value==="__more__")zlRegCurExpand();});}
   regCurFromCountry(false);
 }
 async function handleRegister(e){

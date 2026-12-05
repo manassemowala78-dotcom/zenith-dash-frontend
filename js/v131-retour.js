@@ -83,7 +83,20 @@
   },true);
   let scT=0;
   document.addEventListener("scroll",e=>{if(e.target===mainEl()){clearTimeout(scT);scT=setTimeout(()=>save(),300);}},true);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save();});
+  function tryResume(){
+    try{
+      if(!resumeOn()||ZR.restoring)return;
+      const u=me(),cur=page();
+      if(!u||!State.token||!cur||/lock/.test(cur))return;
+      const ov=document.getElementById("zd-lock");
+      if((ov&&ov.style.display!=="none")||document.body.classList.contains("zd-app-locked"))return;
+      const pos=jget(KEY,null);
+      if(pos&&pos.u===u&&allowed(pos.p)&&pos.p!==cur){navigate(pos.p);applyRest(pos);}
+    }catch(_){}
+  }
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save();else setTimeout(tryResume,500);});
+  let _wasLocked=false;
+  setInterval(()=>{try{const lk=document.body.classList.contains("zd-app-locked")||(document.getElementById("zd-lock")&&document.getElementById("zd-lock").style.display!=="none");if(lk)_wasLocked=true;else if(_wasLocked){_wasLocked=false;setTimeout(tryResume,300);}}catch(_){}} ,800);
   window.addEventListener("pagehide",()=>save());
   window.addEventListener("beforeunload",()=>save());
 
