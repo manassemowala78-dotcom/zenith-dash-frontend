@@ -367,7 +367,11 @@
       <div class="zf-tiktok" hidden>${esc(t("zf_tiktok_tip"))}</div>
       <div class="zf-qr"><div class="zf-qr-img" id="zf-qr-img"></div><div><b>${esc(t("zf_qr"))}</b><small>${esc(t("zf_qr_s"))}</small><button type="button" class="zf-link" data-act="dlqr">${esc(t("zf_download"))}</button></div></div>
       ${f.stats&&f.stats.by_source&&Object.keys(f.stats.by_source).length?`<div class="zf-src">${Object.entries(f.stats.by_source).map(([k,n])=>`<span>${esc(t("zf_src_"+k))} · <b>${n}</b></span>`).join("")}</div>`:""}
+      ${f.saleLinkId?`<button type="button" class="zf-link" data-act="refresh">${esc(t("zf_refresh_preview"))}</button>`:""}
       <button type="button" class="btn btn-o zf-full" data-close>${esc(t("zf_done"))}</button>`,"zf-tall");
+    ov.querySelector('[data-act="refresh"]')?.addEventListener("click",async b=>{
+      try{const r=await api("POST",`/sale-links/${f.saleLinkId}/refresh-preview`);showToast(r&&r.enabled?t("zf_refresh_ok"):t("zf_refresh_off"),r&&r.enabled?"info":"error");}catch(e){showToast(e.message,"error");}
+    });
     const done=async(s,msg)=>{const ok=await copyText(L(s));const c=ov.querySelector(".zf-copied");if(c){c.hidden=false;c.querySelector("span").textContent=msg||t("zf_copied_paste");}if(!ok)showToast(L(s),"info");};
     ov.querySelector('[data-act="copy"]').addEventListener("click",()=>done(""));
     ov.querySelectorAll("[data-net]").forEach(b=>b.addEventListener("click",async()=>{
@@ -446,6 +450,7 @@
       ${ZF.tab==="confirmed"&&ZF.orders.length?`<div class="zf-selbar">${selMode?`<button type="button" class="zf-link" data-act="all">${esc(t("zf_select_all"))}</button><span>${esc(tr("zf_selected",{n:ZF.sel.size}))}</span><button type="button" class="btn btn-g btn-sm" data-act="doprint" ${ZF.sel.size?"":"disabled"}>${IC.print}<span>${esc(t("zf_print"))}</span></button><button type="button" class="zf-link" data-act="cancelsel">${esc(t("zf_cancel"))}</button>`:`<button type="button" class="btn btn-o btn-sm" data-act="selmode">${IC.print}<span>${esc(t("zf_choose_print"))}</span></button>`}</div>`:""}
       <div class="zf-olist">${ZF.orders.length?ZF.orders.map(o=>orderCard(o,selMode)).join(""):empty}</div></div>`;
     el.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{ZF.tab=b.dataset.tab;ZF.selMode=false;ZF.sel.clear();pageOrders();}));
+    requestAnimationFrame(()=>{const _tb=el.querySelector(".zf-tabs"),_on=_tb&&_tb.querySelector("button.on");if(_tb&&_on){const cr=_tb.getBoundingClientRect(),br=_on.getBoundingClientRect();_tb.scrollLeft+=(br.left-cr.left)-(cr.width-br.width)/2;}});
     el.querySelectorAll('[data-act="forms"]').forEach(b=>b.addEventListener("click",()=>navigate("forms")));
     el.querySelector('[data-act="print"]').addEventListener("click",()=>{ZF.tab="confirmed";ZF.selMode=true;ZF.sel.clear();pageOrders();});
     el.querySelector('[data-act="selmode"]')?.addEventListener("click",()=>{ZF.selMode=true;ZF.sel.clear();pageOrders();});

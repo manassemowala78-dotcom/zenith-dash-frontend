@@ -226,6 +226,16 @@ window.openInviteModal=function(){
   renderCustomModules("invite-custom-box",[]);
   document.getElementById("invite-custom-box").style.display="none";
   document.getElementById("invite-role-desc").textContent=t("es_pick_status_x");
+  const em=document.getElementById("invite-email"),dn=document.getElementById("invite-display-name"),fo=document.getElementById("invite-found");
+  if(em)em.value="";if(dn)dn.value="";if(fo)fo.innerHTML="";
+  if(em&&!em._lk){em._lk=true;let tm=null,sq=0;em.addEventListener("input",()=>{
+    if(fo)fo.innerHTML="";const c=em.value.trim();clearTimeout(tm);if(c.length<3)return;
+    tm=setTimeout(async()=>{const s=++sq;let r;try{r=await api("GET","/team/lookup?contact="+encodeURIComponent(c));}catch(_){return;}
+      if(s!==sq||!fo)return;
+      if(r.found&&r.eligible)fo.innerHTML=`<div style="font-size:12.5px;margin:6px 0;color:var(--green)">✓ ${esc(r.name)}</div>`;
+      else if(r.found)fo.innerHTML=`<div style="font-size:12.5px;margin:6px 0;color:#E0897B">${esc(t("es_lk_"+(r.reason||"no")))}</div>`;
+      else fo.innerHTML=`<div style="font-size:12.5px;margin:6px 0;color:var(--muted)">${esc(t("es_lk_none"))}</div>`;
+    },350);});}
   document.getElementById("modal-invite").style.display="flex";
 };
 window.onInviteRoleChange=function(){
@@ -244,6 +254,8 @@ window.submitInvite=async function(){
   if(!email){flagMissingFields([document.getElementById("invite-email")]);return;}
   if(!role){flagMissingFields([document.getElementById("invite-role")]);showToast(t("es_pick_status"),"error");return;}
   const body={email,role};
+  const dn=(document.getElementById("invite-display-name")?.value||"").trim();
+  if(dn)body.display_name=dn;
   if(role==="custom"){body.permissions=selectedCustomModules("invite-custom-box");if(!body.permissions.length){showToast(t("pick_one_section"),"error");return;}}
   try{const r=await api("POST","/team/invite",body);closeInviteModal();
     if(r.existing_account)showToast(abTr("es_invited_existing",{m:email}));
@@ -261,7 +273,7 @@ window.loadTeam=async function(){
   set("team-seats-note",(d.seats_limit!==-1&&d.seats_used>=d.seats_limit?t("seats_limit_reached"):t("seats_note"))+" "+t("es_seats_free"));
   const tb=document.getElementById("team-members-tbody");
   if(tb){tb.innerHTML=d.members.length?d.members.map(m=>`<tr>
-      <td style="font-weight:600">${esc(m.name)}${m.linked?` <i class="ti ti-link" title="${esc(t("es_linked"))}" style="color:var(--muted);font-size:12px"></i>`:""}</td>
+      <td style="font-weight:600">${esc(m.name)}${m.linked?` <i class="ti ti-link" title="${esc(t("es_linked"))}" style="color:var(--muted);font-size:12px"></i>`:""}${m.display_name&&m.real_name&&m.display_name!==m.real_name?`<div style="font-size:11px;color:var(--muted);font-weight:400">${esc(m.real_name)}</div>`:""}</td>
       <td style="font-family:var(--mono);font-size:12px">${esc(m.email)}</td>
       <td><span class="badge bb">${esc(esRoleName(m.role,m.role_label))}</span>${m.can_manage?` <button class="btn btn-o btn-sm" style="padding:2px 8px" data-id="${esc(m.id)}" data-name="${esc(m.name)}" data-role="${esc(m.role)}" data-perms="${esc(JSON.stringify(m.permissions||[]))}" onclick="openRoleModal(this.dataset.id,this.dataset.name,this.dataset.role,JSON.parse(this.dataset.perms))">${esc(t("btn_change_role"))}</button>`:""}</td>
       <td style="font-family:var(--mono);font-size:11px">${fmtDate(m.last_seen_at)}</td>

@@ -133,7 +133,7 @@ async function loadPage(p){
     case"calendar":   await loadCalendar();break;
     case"notifications": await loadNotifications();break;
     case"ai":         await loadAI();break;
-    case"admin":      loadCreatorDashboard();loadPartners();await loadAdminUsers();await loadPendingWires();await loadAdminStats();break;
+    case"admin":      loadCreatorDashboard();loadPartners();await loadAdminUsers();await loadPendingWires();await loadAdminStats();loadSharedSpaces();break;
     default: if(typeof V93_PAGES!=="undefined"&&V93_PAGES[p]){await V93_PAGES[p]();break;} if(typeof loadSectorPage==="function") await loadSectorPage(p);
   }
 }
@@ -195,7 +195,11 @@ async function showAppLayout(){
   applyRestrictedUI();
   if(typeof resumePendingWallpapers==="function")setTimeout(()=>resumePendingWallpapers(),800);
   const deepLink=consumeDeepLink();
-  if(!(await openDeepLink(deepLink.page,deepLink.conv,deepLink.action))) navigate(State.restricted?"billing":"dashboard");
+  if(!(await openDeepLink(deepLink.page,deepLink.conv,deepLink.action))){
+    let _resume=null;try{_resume=sessionStorage.getItem("zd_resume_page");sessionStorage.removeItem("zd_resume_page");}catch(_){}
+    if(_resume) navigate(_resume);
+    else navigate(State.restricted?"billing":"dashboard");
+  }
   document.body.classList.add("zd-app-visible");
   document.getElementById("landing").style.display="none";
   renderAccountantBanner();
@@ -687,7 +691,7 @@ async function loadStock(){
       <td style="font-family:var(--mono);font-weight:700">${stockCell(p)}</td>
       <td style="font-family:var(--mono)">${p.stock_min} ${esc(p.unit)}</td>
       <td>${p.low_stock?`<span class="badge br">${t("st_low")}</span>`:`<span class="badge bg">${t("st_ok")}</span>`}</td>
-      <td><button class="btn btn-sm btn-r" onclick="delProduct('${p.id}')"><i class="ti ti-trash"></i></button></td>
+      <td style="white-space:nowrap"><button class="btn btn-sm btn-o" onclick="editProduct('${p.id}')"><i class="ti ti-pencil"></i></button> <button class="btn btn-sm btn-r" onclick="delProduct('${p.id}')"><i class="ti ti-trash"></i></button></td>
     </tr>`).join("");
   }catch(e){console.error(e);showToast(e.message||"Erreur de chargement","error");}
 }

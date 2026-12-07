@@ -168,7 +168,7 @@
   }
   function shareLink(l,fresh){
     if(!F().shareSheet)return;
-    F().shareSheet({link:l.url,title:l.title,slug:l.slug,stats:l.stats});
+    F().shareSheet({link:l.url,title:l.title,slug:l.slug,stats:l.stats,saleLinkId:l.id});
     const ov=document.getElementById("zf-sheet");if(!ov)return;
     const head=ov.querySelector(".zf-sh-t");
     if(head&&fresh)head.insertAdjacentHTML("beforebegin",`<div class="zs-ready">${IC("check")}<b>${esc(t("zs_ready"))}</b></div>`);

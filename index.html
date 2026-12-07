@@ -29,28 +29,28 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zenith Dash">
-<link rel="preload" href="/css/icons.woff2?v=13.6.2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/icons.css?v=13.6.2">
-<link rel="stylesheet" href="/css/app.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v105.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v109.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v110.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v111.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v112.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v113.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v114.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v115.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v116.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v117.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v118.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v119.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v1110.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v120.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v130.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v131.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v132.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v133.css?v=13.6.2">
-<link rel="stylesheet" href="/css/v136.css?v=13.6.2">
+<link rel="preload" href="/css/icons.woff2?v=13.8.3" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/icons.css?v=13.8.3">
+<link rel="stylesheet" href="/css/app.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v105.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v109.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v110.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v111.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v112.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v113.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v114.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v115.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v116.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v117.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v118.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v119.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v1110.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v120.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v130.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v131.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v132.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v133.css?v=13.8.3">
+<link rel="stylesheet" href="/css/v136.css?v=13.8.3">
 </head>
 <body class="zd-no-ai">
 <!-- PORTAIL CLIENT (accès public, sans compte) -->
@@ -1141,6 +1141,7 @@
           <div style="font-weight:700;font-size:14px;margin-bottom:14px"><i class="ti ti-user"></i> <span data-i18n="card_company_profile">Profil entreprise</span></div>
           <div class="fgrp"><label class="fl" data-i18n="th_name">Nom</label><input class="inp" type="text" id="prof-name"></div>
           <div class="fgrp"><label class="fl" data-i18n="th_company">Entreprise</label><input class="inp" type="text" id="prof-company"></div>
+          <div class="fgrp"><label class="fl" data-i18n="acc_email_self">E-mail du compte</label><input class="inp" type="email" id="prof-email" readonly disabled style="opacity:.75"></div>
           <div class="fgrp"><label class="fl">N° Fiscal / TVA</label><input class="inp" type="text" id="prof-tax" placeholder="Optionnel"></div>
           <div class="fgrp"><label class="fl" data-i18n="th_phone">Téléphone</label><input class="inp" type="text" id="prof-phone"></div>
           <div class="fgrp"><label class="fl" data-i18n="fld_address">Adresse</label><input class="inp" type="text" id="prof-address" placeholder="Adresse complète"></div>
@@ -1456,6 +1457,7 @@
       <div id="promo-admin" style="margin-bottom:18px"></div>
       <div id="fa-admin" style="margin-bottom:18px"></div>
       <div id="pay-admin" style="margin-bottom:18px"></div>
+      <div id="shared-spaces-admin" style="margin-bottom:18px"></div>
       <div class="card" style="margin-bottom:18px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><div style="font-weight:700"><i class="ti ti-affiliate" style="color:var(--purple)"></i> <span data-i18n="partners_title">Revendeurs et partenaires</span></div>
           <button class="btn btn-g btn-sm" onclick="createPartner()"><i class="ti ti-plus"></i> <span data-i18n="btn_new_partner">Nouveau partenaire</span></button></div>
@@ -2093,7 +2095,7 @@
 
 <div id="modal-product" class="modal-overlay" onclick="if(event.target===this)closeProductModal()">
   <div class="modal">
-    <div class="modal-title"><i class="ti ti-package" style="color:var(--cyan)"></i> <span data-i18n="modal_new_product">Nouveau produit</span></div>
+    <div class="modal-title"><i class="ti ti-package" style="color:var(--cyan)"></i> <span id="prod-modal-title" data-i18n="modal_new_product">Nouveau produit</span></div>
     <div class="fgrp"><label class="fl" data-i18n="fld_required_name">Nom *</label><input class="inp" id="prod-name" placeholder="Nom du produit" data-i18n-ph="fld_product_name_ph"></div>
     <div class="grid2">
       <div class="fgrp"><label class="fl" data-i18n="th_category">Catégorie</label><input class="inp" id="prod-cat" placeholder="Ex: Électronique"></div>
@@ -2102,7 +2104,7 @@
       </div>
     </div>
     <div class="grid2">
-      <div class="fgrp"><label class="fl" data-i18n="fld_warehouse">Dépôt</label><select class="inp" id="prod-warehouse"></select></div>
+      <div class="fgrp" id="prod-warehouse-field"><label class="fl" data-i18n="fld_warehouse">Dépôt</label><select class="inp" id="prod-warehouse"></select></div>
     </div>
     <div class="grid2">
       <div class="fgrp"><label class="fl" data-i18n="fld_sale_price">Prix de vente</label><input class="inp" type="number" id="prod-price" placeholder="0.00"></div>
@@ -2112,10 +2114,19 @@
       <div class="fgrp"><label class="fl" data-i18n="fld_initial_stock">Stock initial</label><input class="inp" type="number" id="prod-qty" placeholder="0"></div>
       <div class="fgrp"><label class="fl" data-i18n="fld_min_threshold">Seuil minimum</label><input class="inp" type="number" id="prod-min" placeholder="0"></div>
     </div>
+    <div class="fgrp">
+      <label class="fl" data-i18n="fld_stock_vis">Qui voit la quantité en stock ?</label>
+      <input type="hidden" id="prod-public" value="0">
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button type="button" class="toggle-btn" id="prod-public-all" onclick="setStockVis(1,this)" data-i18n="stock_vis_all">Tout le monde</button>
+        <button type="button" class="toggle-btn active" id="prod-public-me" onclick="setStockVis(0,this)" data-i18n="stock_vis_me">Moi seul</button>
+      </div>
+      <div id="prod-public-hint" style="font-size:12px;color:var(--muted,#A79F94);margin-top:6px" data-i18n="stock_vis_hint_me">Toi seul vois la quantité. Le public voit juste « disponible » ou « épuisé ».</div>
+    </div>
     <div class="fgrp"><label class="fl">Description</label><input class="inp" id="prod-desc"></div>
     <div class="modal-footer">
       <button class="btn btn-o btn-sm" onclick="closeProductModal()">Annuler</button>
-      <button class="btn btn-g btn-sm" onclick="submitProduct()"><i class="ti ti-check"></i> Créer</button>
+      <button id="prod-submit-btn" class="btn btn-g btn-sm" onclick="submitProduct()"><i class="ti ti-check"></i> <span id="prod-submit-lbl">Créer</span></button>
     </div>
   </div>
 </div>
@@ -2308,7 +2319,9 @@
   <div class="modal" style="width:440px">
     <div class="modal-title"><i class="ti ti-user-plus" style="color:var(--green)"></i> <span data-i18n="modal_invite_collab">Inviter un collaborateur</span></div>
     <div class="fgrp"><label class="fl" data-i18n="lbl_email">Email *</label><input class="inp" type="email" id="invite-email" placeholder="collegue@exemple.com" data-i18n-ph="fld_email_ph"></div>
+    <div id="invite-found"></div>
     <div class="fgrp"><label class="fl" data-i18n="lbl_role">Rôle</label><select class="inp" id="invite-role" onchange="onInviteRoleChange()"></select></div>
+    <div class="fgrp"><label class="fl" data-i18n="lbl_pseudo">Nom affiché (pseudo, facultatif)</label><input class="inp" type="text" id="invite-display-name" maxlength="120" data-i18n-ph="pseudo_ph" placeholder="Ex : JP — Caisse"></div>
     <div id="invite-role-desc" style="font-size:12px;color:var(--muted);margin-bottom:10px"></div>
     <div id="invite-custom-box" style="display:none;margin-bottom:10px"></div>
     <div class="modal-footer">
@@ -2460,108 +2473,108 @@
   </div>
 </div>
 
-<script>(function(){var l="fr";try{l=localStorage.getItem("zd_lang")||"fr"}catch(e){}document.write('<script src="/js/i18n/fr.js?v=13.6.2" defer><\/script>'+(/^(en|es|ar|sw|ln)$/.test(l)?'<script src="/js/i18n/'+l+'.js?v=13.6.2" defer><\/script>':""))})();</script>
-<script src="/js/vendor/qrcode.min.js?v=13.6.2" defer></script>
-<script src="/js/base-1.js?v=13.6.2" defer></script>
-<script src="/js/securite-roles.js?v=13.6.2" defer></script>
-<script src="/js/hors-ligne.js?v=13.6.2" defer></script>
-<script src="/js/facturation.js?v=13.6.2" defer></script>
-<script src="/js/stock-caisse.js?v=13.6.2" defer></script>
-<script src="/js/rh-paie.js?v=13.6.2" defer></script>
-<script src="/js/compta-ohada.js?v=13.6.2" defer></script>
-<script src="/js/marketing.js?v=13.6.2" defer></script>
-<script src="/js/plateforme.js?v=13.6.2" defer></script>
-<script src="/js/accueil-aide.js?v=13.6.2" defer></script>
-<script src="/js/import.js?v=13.6.2" defer></script>
-<script src="/js/achats.js?v=13.6.2" defer></script>
-<script src="/js/relances-auto.js?v=13.6.2" defer></script>
-<script src="/js/boutique.js?v=13.6.2" defer></script>
-<script src="/js/projets.js?v=13.6.2" defer></script>
-<script src="/js/immobilisations-rapports.js?v=13.6.2" defer></script>
-<script src="/js/rendez-vous.js?v=13.6.2" defer></script>
-<script src="/js/cabinet.js?v=13.6.2" defer></script>
-<script src="/js/listes.js?v=13.6.2" defer></script>
-<script src="/js/juridique.js?v=13.6.2" defer></script>
-<script src="/js/contacts-confidentialite.js?v=13.6.2" defer></script>
-<script src="/js/secteurs.js?v=13.6.2" defer></script>
-<script src="/js/restaurant.js?v=13.6.2" defer></script>
-<script src="/js/bar.js?v=13.6.2" defer></script>
-<script src="/js/froid.js?v=13.6.2" defer></script>
-<script src="/js/hotel.js?v=13.6.2" defer></script>
-<script src="/js/salon.js?v=13.6.2" defer></script>
-<script src="/js/commerce.js?v=13.6.2" defer></script>
-<script src="/js/commandes.js?v=13.6.2" defer></script>
-<script src="/js/abonnements.js?v=13.6.2" defer></script>
-<script src="/js/coeur-1.js?v=13.6.2" defer></script>
-<script src="/js/coeur-2.js?v=13.6.2" defer></script>
-<script src="/js/coeur-3.js?v=13.6.2" defer></script>
-<script src="/js/v93.js?v=13.6.2" defer></script>
-<script src="/js/bar-fiche.js?v=13.6.2" defer></script>
-<script src="/js/ecole.js?v=13.6.2" defer></script>
-<script src="/js/pointage.js?v=13.6.2" defer></script>
-<script src="/js/espaces.js?v=13.6.2" defer></script>
-<script src="/js/reductions.js?v=13.6.2" defer></script>
-<script src="/js/premiers-reglages.js?v=13.6.2" defer></script>
-<script src="/js/annuaire.js?v=13.6.2" defer></script>
-<script src="/js/notifs.js?v=13.6.2" defer></script>
-<script src="/js/appels.js?v=13.6.2" defer></script>
-<script src="/js/comptes.js?v=13.6.2" defer></script>
-<script src="/js/messagerie.js?v=13.6.2" defer></script>
-<script src="/js/paiement.js?v=13.6.2" defer></script>
-<script src="/js/securite-v99.js?v=13.6.2" defer></script>
-<script src="/js/verrou-v100.js?v=13.6.2" defer></script>
-<script src="/js/apparence-v100.js?v=13.6.2" defer></script>
-<script src="/js/reset-v101.js?v=13.6.2" defer></script>
-<script src="/js/v102.js?v=13.6.2" defer></script>
-<script src="/js/v103.js?v=13.6.2" defer></script>
-<script src="/js/v1031.js?v=13.6.2" defer></script>
-<script src="/js/promos-v1031.js?v=13.6.2" defer></script>
-<script src="/js/v1032.js?v=13.6.2" defer></script>
-<script src="/js/garage.js?v=13.6.2" defer></script>
-<script src="/js/v105-base.js?v=13.6.2" defer></script>
-<script src="/js/v105-pages.js?v=13.6.2" defer></script>
-<script src="/js/v105-resto.js?v=13.6.2" defer></script>
-<script src="/js/v105-bar.js?v=13.6.2" defer></script>
-<script src="/js/v105-hotel.js?v=13.6.2" defer></script>
-<script src="/js/v105-commerce.js?v=13.6.2" defer></script>
-<script src="/js/v105-froid-ecole.js?v=13.6.2" defer></script>
-<script src="/js/v105-extras.js?v=13.6.2" defer></script>
-<script src="/js/v105-reset.js?v=13.6.2" defer></script>
-<script src="/js/v106-fichiers.js?v=13.6.2" defer></script>
-<script src="/js/v106-vocal.js?v=13.6.2" defer></script>
-<script src="/js/v106-permissions.js?v=13.6.2" defer></script>
-<script src="/js/v106-onboarding.js?v=13.6.2" defer></script>
-<script src="/js/v106-ecran.js?v=13.6.2"></script>
-<script src="/js/v106-retour.js?v=13.6.2" defer></script>
-<script src="/js/v106-hors-ligne.js?v=13.6.2" defer></script>
-<script src="/js/v106-plus.js?v=13.6.2" defer></script>
-<script src="/js/v107-messages.js?v=13.6.2" defer></script>
-<script src="/js/v107-ephemere.js?v=13.6.2" defer></script>
-<script src="/js/v107-video.js?v=13.6.2" defer></script>
-<script src="/js/v107-clients.js?v=13.6.2" defer></script>
-<script src="/js/v107-notif.js?v=13.6.2" defer></script>
-<script src="/js/v108-paiements.js?v=13.6.2" defer></script>
-<script src="/js/v108-acces.js?v=13.6.2" defer></script>
-<script src="/js/v108-pme.js?v=13.6.2" defer></script>
-<script src="/js/v109-parcours.js?v=13.6.2" defer></script>
-<script src="/js/v110.js?v=13.6.2" defer></script>
-<script src="/js/v111.js?v=13.6.2" defer></script>
-<script src="/js/v112.js?v=13.6.2" defer></script>
-<script src="/js/v113.js?v=13.6.2" defer></script>
-<script src="/js/v114.js?v=13.6.2" defer></script>
-<script src="/js/v115.js?v=13.6.2" defer></script>
-<script src="/js/v116.js?v=13.6.2" defer></script>
-<script src="/js/v117.js?v=13.6.2" defer></script>
-<script src="/js/v118.js?v=13.6.2" defer></script>
-<script src="/js/v119.js?v=13.6.2" defer></script>
-<script src="/js/v1110.js?v=13.6.2" defer></script>
-<script src="/js/v120-plans.js?v=13.6.2" defer></script>
-<script src="/js/v120-forms.js?v=13.6.2" defer></script>
-<script src="/js/v120-prospects.js?v=13.6.2" defer></script>
-<script src="/js/v130-sales.js?v=13.6.2" defer></script>
-<script src="/js/v131-retour.js?v=13.6.2" defer></script>
-<script src="/js/v132-protection.js?v=13.6.2" defer></script>
-<script src="/js/v136-livreurs.js?v=13.6.2" defer></script>
+<script>(function(){var l="fr";try{l=localStorage.getItem("zd_lang")||"fr"}catch(e){}document.write('<script src="/js/i18n/fr.js?v=13.8.3" defer><\/script>'+(/^(en|es|ar|sw|ln)$/.test(l)?'<script src="/js/i18n/'+l+'.js?v=13.8.3" defer><\/script>':""))})();</script>
+<script src="/js/vendor/qrcode.min.js?v=13.8.3" defer></script>
+<script src="/js/base-1.js?v=13.8.3" defer></script>
+<script src="/js/securite-roles.js?v=13.8.3" defer></script>
+<script src="/js/hors-ligne.js?v=13.8.3" defer></script>
+<script src="/js/facturation.js?v=13.8.3" defer></script>
+<script src="/js/stock-caisse.js?v=13.8.3" defer></script>
+<script src="/js/rh-paie.js?v=13.8.3" defer></script>
+<script src="/js/compta-ohada.js?v=13.8.3" defer></script>
+<script src="/js/marketing.js?v=13.8.3" defer></script>
+<script src="/js/plateforme.js?v=13.8.3" defer></script>
+<script src="/js/accueil-aide.js?v=13.8.3" defer></script>
+<script src="/js/import.js?v=13.8.3" defer></script>
+<script src="/js/achats.js?v=13.8.3" defer></script>
+<script src="/js/relances-auto.js?v=13.8.3" defer></script>
+<script src="/js/boutique.js?v=13.8.3" defer></script>
+<script src="/js/projets.js?v=13.8.3" defer></script>
+<script src="/js/immobilisations-rapports.js?v=13.8.3" defer></script>
+<script src="/js/rendez-vous.js?v=13.8.3" defer></script>
+<script src="/js/cabinet.js?v=13.8.3" defer></script>
+<script src="/js/listes.js?v=13.8.3" defer></script>
+<script src="/js/juridique.js?v=13.8.3" defer></script>
+<script src="/js/contacts-confidentialite.js?v=13.8.3" defer></script>
+<script src="/js/secteurs.js?v=13.8.3" defer></script>
+<script src="/js/restaurant.js?v=13.8.3" defer></script>
+<script src="/js/bar.js?v=13.8.3" defer></script>
+<script src="/js/froid.js?v=13.8.3" defer></script>
+<script src="/js/hotel.js?v=13.8.3" defer></script>
+<script src="/js/salon.js?v=13.8.3" defer></script>
+<script src="/js/commerce.js?v=13.8.3" defer></script>
+<script src="/js/commandes.js?v=13.8.3" defer></script>
+<script src="/js/abonnements.js?v=13.8.3" defer></script>
+<script src="/js/coeur-1.js?v=13.8.3" defer></script>
+<script src="/js/coeur-2.js?v=13.8.3" defer></script>
+<script src="/js/coeur-3.js?v=13.8.3" defer></script>
+<script src="/js/v93.js?v=13.8.3" defer></script>
+<script src="/js/bar-fiche.js?v=13.8.3" defer></script>
+<script src="/js/ecole.js?v=13.8.3" defer></script>
+<script src="/js/pointage.js?v=13.8.3" defer></script>
+<script src="/js/espaces.js?v=13.8.3" defer></script>
+<script src="/js/reductions.js?v=13.8.3" defer></script>
+<script src="/js/premiers-reglages.js?v=13.8.3" defer></script>
+<script src="/js/annuaire.js?v=13.8.3" defer></script>
+<script src="/js/notifs.js?v=13.8.3" defer></script>
+<script src="/js/appels.js?v=13.8.3" defer></script>
+<script src="/js/comptes.js?v=13.8.3" defer></script>
+<script src="/js/messagerie.js?v=13.8.3" defer></script>
+<script src="/js/paiement.js?v=13.8.3" defer></script>
+<script src="/js/securite-v99.js?v=13.8.3" defer></script>
+<script src="/js/verrou-v100.js?v=13.8.3" defer></script>
+<script src="/js/apparence-v100.js?v=13.8.3" defer></script>
+<script src="/js/reset-v101.js?v=13.8.3" defer></script>
+<script src="/js/v102.js?v=13.8.3" defer></script>
+<script src="/js/v103.js?v=13.8.3" defer></script>
+<script src="/js/v1031.js?v=13.8.3" defer></script>
+<script src="/js/promos-v1031.js?v=13.8.3" defer></script>
+<script src="/js/v1032.js?v=13.8.3" defer></script>
+<script src="/js/garage.js?v=13.8.3" defer></script>
+<script src="/js/v105-base.js?v=13.8.3" defer></script>
+<script src="/js/v105-pages.js?v=13.8.3" defer></script>
+<script src="/js/v105-resto.js?v=13.8.3" defer></script>
+<script src="/js/v105-bar.js?v=13.8.3" defer></script>
+<script src="/js/v105-hotel.js?v=13.8.3" defer></script>
+<script src="/js/v105-commerce.js?v=13.8.3" defer></script>
+<script src="/js/v105-froid-ecole.js?v=13.8.3" defer></script>
+<script src="/js/v105-extras.js?v=13.8.3" defer></script>
+<script src="/js/v105-reset.js?v=13.8.3" defer></script>
+<script src="/js/v106-fichiers.js?v=13.8.3" defer></script>
+<script src="/js/v106-vocal.js?v=13.8.3" defer></script>
+<script src="/js/v106-permissions.js?v=13.8.3" defer></script>
+<script src="/js/v106-onboarding.js?v=13.8.3" defer></script>
+<script src="/js/v106-ecran.js?v=13.8.3"></script>
+<script src="/js/v106-retour.js?v=13.8.3" defer></script>
+<script src="/js/v106-hors-ligne.js?v=13.8.3" defer></script>
+<script src="/js/v106-plus.js?v=13.8.3" defer></script>
+<script src="/js/v107-messages.js?v=13.8.3" defer></script>
+<script src="/js/v107-ephemere.js?v=13.8.3" defer></script>
+<script src="/js/v107-video.js?v=13.8.3" defer></script>
+<script src="/js/v107-clients.js?v=13.8.3" defer></script>
+<script src="/js/v107-notif.js?v=13.8.3" defer></script>
+<script src="/js/v108-paiements.js?v=13.8.3" defer></script>
+<script src="/js/v108-acces.js?v=13.8.3" defer></script>
+<script src="/js/v108-pme.js?v=13.8.3" defer></script>
+<script src="/js/v109-parcours.js?v=13.8.3" defer></script>
+<script src="/js/v110.js?v=13.8.3" defer></script>
+<script src="/js/v111.js?v=13.8.3" defer></script>
+<script src="/js/v112.js?v=13.8.3" defer></script>
+<script src="/js/v113.js?v=13.8.3" defer></script>
+<script src="/js/v114.js?v=13.8.3" defer></script>
+<script src="/js/v115.js?v=13.8.3" defer></script>
+<script src="/js/v116.js?v=13.8.3" defer></script>
+<script src="/js/v117.js?v=13.8.3" defer></script>
+<script src="/js/v118.js?v=13.8.3" defer></script>
+<script src="/js/v119.js?v=13.8.3" defer></script>
+<script src="/js/v1110.js?v=13.8.3" defer></script>
+<script src="/js/v120-plans.js?v=13.8.3" defer></script>
+<script src="/js/v120-forms.js?v=13.8.3" defer></script>
+<script src="/js/v120-prospects.js?v=13.8.3" defer></script>
+<script src="/js/v130-sales.js?v=13.8.3" defer></script>
+<script src="/js/v131-retour.js?v=13.8.3" defer></script>
+<script src="/js/v132-protection.js?v=13.8.3" defer></script>
+<script src="/js/v136-livreurs.js?v=13.8.3" defer></script>
 
 </body>
 </html>

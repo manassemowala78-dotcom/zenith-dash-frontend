@@ -46,7 +46,7 @@
     const anyLive=list.some(c=>c.position);
     const cards=list.length?list.map(c=>`<div class="zl-cour">
         <span class="zl-av">${esc(initials(c.name))}</span>
-        <div class="zl-cour-m"><b>${esc(c.name)}</b><div class="zl-cour-s">${courierStatus(c)}</div>${c.phone?`<div class="zl-cour-p">${esc(c.phone)}</div>`:""}</div>
+        <div class="zl-cour-m"><b>${esc(c.name)}</b>${c.real_name&&c.real_name!==c.name?`<div style="font-size:11.5px;color:var(--muted,#A79F94)">${esc(c.real_name)}</div>`:""}<div class="zl-cour-s">${courierStatus(c)}</div>${c.phone?`<div class="zl-cour-p">${esc(c.phone)}</div>`:""}</div>
         <button type="button" class="zl-more" data-more="${esc(c.id)}" aria-label="${esc(t("zf_more"))}">⋯</button>
       </div>`).join(""):`<div class="zf-empty zf-empty-big">${TRUCK}<b>${esc(t("zl_none_yet"))}</b><span>${esc(t("zl_none_yet_s"))}</span></div>`;
     el.innerHTML=head(t("zl_couriers_t"),t("zl_couriers_s"))+`<div class="zf-wrap">
@@ -62,16 +62,33 @@
     const ov=sheet(`<div class="zf-sh-t">${esc(t("zl_add"))}</div>
       <p class="zf-sh-s">${esc(t("zl_add_note2"))}</p>
       <label class="zf-l">${esc(t("zl_contact"))}<input type="text" id="zl-c" maxlength="200" placeholder="${esc(t("zl_contact_ph"))}"></label>
-      <label class="zf-l">${esc(t("zl_name_opt"))}<input type="text" id="zl-n" maxlength="120"></label>
+      <div id="zl-found"></div>
+      <label class="zf-l">${esc(t("zl_name_opt"))}<input type="text" id="zl-n" maxlength="120" placeholder="${esc(t("zl_pseudo_ph"))}"></label>
+      <div id="zl-msg" style="display:none;margin:4px 0 10px;padding:9px 11px;border-radius:9px;font-size:12.5px;line-height:1.4"></div>
       <button type="button" class="btn btn-g zf-full" data-ok>${esc(t("zl_add_btn"))}</button>
       <button type="button" class="btn btn-o zf-full" data-x>${esc(t("zf_cancel"))}</button>`);
+    const cEl=ov.querySelector("#zl-c"),foundEl=ov.querySelector("#zl-found"),msgEl=ov.querySelector("#zl-msg");
+    const showMsg=(txt)=>{if(!txt){msgEl.style.display="none";msgEl.textContent="";return;}msgEl.style.display="block";msgEl.textContent=txt;msgEl.style.background="rgba(224,137,123,.13)";msgEl.style.color="#E0897B";msgEl.style.border="1px solid rgba(224,137,123,.4)";};
+    let lkTimer=null,lkSeq=0;
+    cEl.addEventListener("input",()=>{
+      showMsg("");foundEl.innerHTML="";
+      const c=cEl.value.trim();clearTimeout(lkTimer);
+      if(c.length<3)return;
+      lkTimer=setTimeout(async()=>{
+        const seq=++lkSeq;
+        try{const r=await api("GET","/couriers/lookup?contact="+encodeURIComponent(c));if(seq!==lkSeq)return;
+          if(r.found)foundEl.innerHTML=`<div style="display:flex;gap:10px;align-items:center;background:#2A2824;border:1px solid #3A3632;border-radius:10px;padding:9px;margin:8px 0"><span class="zl-av">${esc(initials(r.name))}</span><div style="flex:1"><b>${esc(r.name)}</b>${r.phone?`<div class="zl-cour-p">${esc(r.phone)}</div>`:""}</div><span style="color:#8CC2A3;font-weight:800">✓</span></div>`;
+          else showMsg(t("zl_not_found"));
+        }catch(_){}
+      },350);
+    });
     ov.querySelector("[data-x]").addEventListener("click",closeSheet);
     ov.querySelector("[data-ok]").addEventListener("click",async()=>{
-      const contact=ov.querySelector("#zl-c").value.trim(),name=ov.querySelector("#zl-n").value.trim();
-      if(contact.length<3){showToast(t("zl_need_contact"),"error");return;}
-      const btn=ov.querySelector("[data-ok]");btn.disabled=true;
+      const contact=cEl.value.trim(),name=ov.querySelector("#zl-n").value.trim();
+      if(contact.length<3){showMsg(t("zl_need_contact"));cEl.focus();return;}
+      const btn=ov.querySelector("[data-ok]");btn.disabled=true;showMsg("");
       try{await api("POST","/couriers",{contact,name:name||null});showToast(t("zl_added_ok"));closeSheet();pageCouriers();}
-      catch(e){btn.disabled=false;showToast(e.message,"error");}
+      catch(e){btn.disabled=false;showMsg(e.message);}
     });
   }
   function courierMenu(c){

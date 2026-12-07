@@ -358,6 +358,7 @@ async function loadProfile(){
     loadBlockedContacts();
     const setVal=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=v;};
     setVal("prof-name",p.name); setVal("prof-company",p.company_name);
+    setVal("prof-email",p.email||State.tenant?.email||"");
     setVal("prof-phone",p.phone); setVal("prof-country",p.country);
     setVal("prof-address",p.address); setVal("prof-currency",p.currency);
     setVal("prof-tax",p.tax_number);
@@ -494,6 +495,33 @@ function renderAdminStats(users){
       <div class="kl" style="margin-bottom:8px">Répartition par formule</div>
       <table style="width:100%;font-size:12px"><tbody>${rows}</tbody></table>
     </div>`;
+}
+async function loadSharedSpaces(){
+  const box=document.getElementById("shared-spaces-admin");if(!box)return;
+  let d;try{d=await api("GET","/admin/shared-spaces");}catch(e){box.innerHTML="";return;}
+  const sp=d.spaces||[];const M=v=>(typeof abMoney==="function"?abMoney(v):v+" $");
+  box.innerHTML=`<div class="card"><div style="font-weight:700;margin-bottom:4px"><i class="ti ti-users-group" style="color:var(--green)"></i> Abonnements partagés <span class="badge bb">${sp.length}</span></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Espaces où un abonnement couvre plusieurs personnes (gérant + équipe). Le palier de prix dépend de l'effectif. Les livreurs ne comptent pas et restent masqués par défaut.</div>
+    ${sp.length?sp.map(s=>`<div style="border:1px solid var(--b);border-radius:12px;padding:12px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+        <div><div style="font-weight:700">${esc(s.name)}</div><div style="font-size:12px;color:var(--muted)">${esc(s.email)}</div></div>
+        <div style="text-align:right">${s.monthly_price!=null?`<div style="font-weight:800;color:var(--green)">${esc(M(s.monthly_price))}/mois</div>`:'<div style="color:var(--muted)">—</div>'}${s.group_discount_pct?`<div style="font-size:11px;color:var(--amber)">Remise groupe ${String(s.group_discount_pct).replace(".",",")} %</div>`:""}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <span class="badge badge-gray">${s.members} membre${s.members>1?"s":""}</span>
+        <span class="badge badge-gray">1 gérant + ${s.employees} équipe</span>
+        <span class="badge bb">Palier ${esc(s.tier_label)}${s.tier_surcharge_pct>0?` (+${String(s.tier_surcharge_pct).replace(".",",")} %)`:""}</span>
+        ${s.see_couriers?`<span class="badge bg">${s.couriers} livreur${s.couriers>1?"s":""}</span>`:""}
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn btn-o btn-sm" onclick="abAdminOffer('${s.id}')"><i class="ti ti-discount"></i> Remise de groupe</button>
+        <button class="btn btn-o btn-sm" onclick="toggleCourierVis('${s.id}',${s.see_couriers?"false":"true"})"><i class="ti ti-truck"></i> ${s.see_couriers?"Masquer les livreurs":"Voir les livreurs"}</button>
+      </div>
+    </div>`).join(""):`<div style="color:var(--muted);font-size:13px">Aucun espace partagé pour l'instant.</div>`}</div>`;
+}
+async function toggleCourierVis(uid,on){
+  try{await api("POST",`/admin/shared-spaces/${uid}/courier-visibility`,{on:on});loadSharedSpaces();}
+  catch(e){showToast(e.message,"error");}
 }
 async function loadAdminUsers(){
   const tbody=document.getElementById("admin-users-tbody");if(!tbody)return;

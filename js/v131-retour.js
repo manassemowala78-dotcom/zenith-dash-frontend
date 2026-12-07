@@ -200,11 +200,16 @@
       if(shown)return;shown=true;
       const b=document.createElement("div");
       b.id="zr-update";b.setAttribute("role","status");
-      b.innerHTML=`<span></span><button type="button"></button><button type="button" class="zr-x" aria-label="×">×</button>`;
+      b.innerHTML=`<span></span><button type="button" class="zr-later"></button><button type="button" class="zr-go"></button>`;
       b.querySelector("span").textContent=t("zr_ready");
-      const go=b.querySelectorAll("button")[0];go.textContent=t("zr_update");
-      go.addEventListener("click",()=>{save();location.reload();});
-      b.querySelector(".zr-x").addEventListener("click",()=>b.remove());
+      const later=b.querySelector(".zr-later");later.textContent=t("zr_later");
+      const go=b.querySelector(".zr-go");go.textContent=t("zr_update");
+      go.addEventListener("click",()=>{
+        try{const pg=document.querySelector(".page.active");if(pg&&pg.id)sessionStorage.setItem("zd_resume_page",pg.id.replace("page-",""));}catch(_){}
+        try{save();}catch(_){}
+        location.reload();
+      });
+      later.addEventListener("click",()=>b.remove());
       document.body.appendChild(b);
     });
   }

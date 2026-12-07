@@ -63,10 +63,6 @@ function abInitSel(){
   const cur=o.subscription?.selection||{};
   if(Object.keys(cur).length)sel={...cur};
   else if(o.pending&&Object.keys(o.pending.selection||{}).length)sel={...o.pending.selection};
-  else{
-    const secs=[State.tenant?.sector,...(State.tenant?.sector_extra||[])].filter(Boolean);
-    secs.forEach(k=>{const s=_ab.cat.sectors.find(x=>x.key===k);if(s)sel[k]=s.prices[1]!=null?"pro":"essentiel";});
-  }
   const g=abGifts();
   Object.keys(sel).forEach(k=>{if(g[k]&&AB_TIERS.indexOf(sel[k])<=AB_TIERS.indexOf(g[k]))delete sel[k];});
   if(o.subscription?.billing_cycle){_ab.months=abMonthsOf(o.subscription.billing_cycle);_ab.cycle=abCycleOf(_ab.months);}
@@ -216,6 +212,7 @@ function abRenderSummary(){
   if(q.referral_discount>0)h+=L(esc(abTr("ab_ref_disc",{n:q.referral_filleuls,p:q.referral_pct})+U("referral")),"−"+abMoney(q.referral_discount),"disc");
   if(q.promo_discount>0&&q.promo)h+=L(esc(abTr("ab_promo_disc",{n:q.promo.name,p:q.promo.pct})),"−"+abMoney(q.promo_discount),"disc promo");
   if(q.capped)h+=`<div class="ab-cap">${esc(abTr("ab_cap",{p:q.cap_pct}))}</div>`;
+  if(q.tier_surcharge_pct>0)h+=L(esc(abTr("ab_tier_line",{n:q.members,t:q.tier_label,p:String(q.tier_surcharge_pct).replace(".",",")})),"+"+String(q.tier_surcharge_pct).replace(".",",")+" %","sub");
   if(q.months>1)h=L(esc(abTr(q.free_months?"ab_sum_dur_free":"ab_sum_dur",{n:q.months,f:q.free_months,a:q.access_months})+(q.duration_pct||q.free_months?U("duration"):"")),q.duration_pct?`−${q.duration_pct} %`:"","dur")+h;
   h+=`<div class="ab-total"><span>${esc(q.months===1?t("ab_total_m"):abTr("ab_total_n",{n:q.months}))}</span><b>${q.promo_discount>0&&q.total_before_promo?`<s class="pm-old">${abMoney(q.total_before_promo)}</s> `:""}${abMoney(q.total)}</b></div>`;
   if(q.months>1&&q.per_access_month)h+=`<div class="ab-small">${esc(abTr("ab_per_access",{p:abMoney(q.per_access_month)}))}</div>`;
