@@ -46,3 +46,7 @@
 .zc-good{color:var(--green,#00b36b);font-weight:600;font-size:13px}
 .zc-badt{color:var(--red,#e5484d);font-weight:600}
 .zc-row{display:flex;gap:10px;flex-wrap:wrap}
+
+.zc-prot-wrap{display:flex;align-items:center;gap:6px;padding:0 10px}
+.zc-prot-wrap[hidden]{display:none}
+.zc-prot-wrap .zc-prot{margin:8px 0 0}

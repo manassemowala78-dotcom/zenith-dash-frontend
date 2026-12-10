@@ -23,8 +23,8 @@
     if(window.L)return Promise.resolve(window.L);
     if(_L)return _L;
     _L=new Promise(res=>{try{
-      const c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(c);
-      const s=document.createElement("script");s.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";s.onload=()=>res(window.L||null);s.onerror=()=>res(null);document.head.appendChild(s);
+      const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(c);
+      const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";s.onload=()=>res(window.L||null);s.onerror=()=>res(null);document.head.appendChild(s);
       setTimeout(()=>res(window.L||null),6000);
     }catch(_){res(null);}});
     return _L;
@@ -203,6 +203,7 @@
       <div class="zlapp-dc-btns">
         ${active?`<button type="button" class="btn btn-g" data-done="${esc(x.order_id)}">${CHECK}<span>${esc(t("zl_delivered_btn"))}</span></button>`:`<button type="button" class="btn btn-o" data-start="${esc(x.order_id)}">${esc(t("zl_start_btn"))}</button>`}
         <a class="btn btn-o zlapp-call" href="${esc(telLink(x.phone))}" aria-label="${esc(t("zf_call"))}">${PHONE}</a>
+        ${x.dest&&(x.dest.geo||x.dest.text)?`<button type="button" class="btn btn-o" data-route="${esc(x.order_id)}">${esc(t("zr_route_btn"))}</button>`:""}
       </div></div>`;
     const cur=list.filter(x=>x.state==="en_route"),next=list.filter(x=>x.state!=="en_route");
     el.innerHTML=head(t("zl_my_deliveries"))+`<div class="zf-wrap">
@@ -212,6 +213,14 @@
       ${next.map(x=>card(x,false)).join("")}
       ${list.length?"":`<div class="zf-empty zf-empty-big">${TRUCK}<b>${esc(t("zl_no_deliv"))}</b><span>${esc(t("zl_no_deliv_s"))}</span></div>`}
     </div>`;
+    el.querySelectorAll("[data-route]").forEach(b=>b.addEventListener("click",()=>{
+      const x=list.find(y=>y.order_id===b.dataset.route);if(!x)return;
+      const ov=sheet(`<div class="zf-sh-t">${esc(tr("zr_route_to",{n:x.customer}))}</div>${x.dest.geo?`<p class="zf-sh-s">${esc(t("zr_client_pos"))}${x.dest.geo.acc?` (± ${Math.round(x.dest.geo.acc)} m)`:""}</p>`:""}<div data-zr-c></div><button type="button" class="btn btn-o zf-full" data-x>${esc(t("zf_done"))}</button>`);
+      ov.querySelector("[data-x]").addEventListener("click",closeSheet);
+      let once=null;
+      const origin=async()=>{if(_lastPos)return _lastPos;if(once)return once;once=await new Promise(r=>{try{navigator.geolocation.getCurrentPosition(p=>r({lat:p.coords.latitude,lng:p.coords.longitude}),()=>r(null),{enableHighAccuracy:true,timeout:15000,maximumAge:20000});}catch(_){r(null);}});return once;};
+      if(typeof window.zrMount==="function")window.zrMount(ov.querySelector("[data-zr-c]"),{dest:x.dest,fetch:async()=>{const o=await origin();once=null;const q=o?`?lat=${encodeURIComponent((+o.lat).toFixed(6))}&lng=${encodeURIComponent((+o.lng).toFixed(6))}`:"";return api("GET",`/me/courier/deliveries/${encodeURIComponent(x.order_id)}/route${q}`);}});
+    }));
     el.querySelectorAll("[data-start]").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;try{await api("POST",`/me/courier/deliveries/${b.dataset.start}/start`);pageMyDeliveries();}catch(e){b.disabled=false;showToast(e.message,"error");}}));
     el.querySelectorAll("[data-done]").forEach(b=>b.addEventListener("click",async()=>{const yes=await zlAsk(t("zl_delivered_q"),"",t("zl_delivered_btn"),false);if(!yes)return;b.disabled=true;try{await api("POST",`/me/courier/deliveries/${b.dataset.done}/delivered`);showToast(t("zl_delivered_ok"));pageMyDeliveries();}catch(e){b.disabled=false;showToast(e.message,"error");}}));
   }

@@ -73,3 +73,14 @@
 .zl-pick-hint.err{color:var(--red,#E0897B)}
 .zl-msg{margin:4px 0 10px;padding:9px 11px;border-radius:9px;font-size:12.5px;line-height:1.4;background:rgba(224,137,123,.13);color:#E0897B;border:1px solid rgba(224,137,123,.4)}
 .zl-menu-call{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+
+.reg-roles.reg-roles-one{display:block}
+.reg-chosen{display:flex;align-items:center;gap:12px;padding:11px 13px;border:2px solid var(--green);border-radius:14px;background:var(--card)}
+.reg-chosen .rc-ic{width:40px;height:40px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;background:rgba(31,122,85,.1);color:var(--green);font-size:21px}
+.reg-chosen[data-role="client"] .rc-ic{background:#fff1e9}
+.reg-chosen .rc-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.reg-chosen .rc-tx b{font-size:15px}
+.reg-chosen .rr-b{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:999px}
+.reg-chosen .rr-b.free{background:rgba(0,224,128,.12);color:var(--green)}
+.reg-chosen .rr-b.trial{background:rgba(155,109,255,.14);color:var(--purple)}
+.reg-chosen .rc-chg{background:none;border:0;padding:8px 4px;color:var(--green);font:inherit;font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;flex:0 0 auto}

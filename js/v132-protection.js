@@ -14,19 +14,26 @@
     const cm=document.getElementById("chat-messages");if(!cm)return null;
     let b=document.getElementById("zc-prot");
     if(!b){
-      b=document.createElement("button");b.type="button";b.id="zc-prot";b.className="zc-prot";b.hidden=true;
-      b.innerHTML=`<i class="ti ti-lock" aria-hidden="true"></i><span></span>`;
-      b.addEventListener("click",protInfo);
+      b=document.createElement("div");b.id="zc-prot";b.className="zc-prot-wrap";b.hidden=true;
+      
+      b.innerHTML=`<button type="button" class="zc-prot" data-info style="flex:1;min-width:0"><i class="ti ti-lock" aria-hidden="true"></i><span></span></button><button type="button" class="zc-prot" data-hide aria-label="" style="flex:0 0 auto;width:40px;justify-content:center;padding-left:0;padding-right:0"><i class="ti ti-x" aria-hidden="true"></i></button>`;
+      b.querySelector("[data-info]").addEventListener("click",protInfo);
+      b.querySelector("[data-hide]").addEventListener("click",()=>{protHide(true);b.hidden=true;try{showToast(t("zc_prot_hidden"),"info");}catch(_){}});
       cm.before(b);
     }
-    b.querySelector("span").textContent=t("zc_prot");
+    b.querySelector("[data-info] span").textContent=t("zc_prot");
+    b.querySelector("[data-hide]").setAttribute("aria-label",t("zc_prot_hide"));
     return b;
   }
   function protInfo(){
     zdModal("modal-zc-prot",`<div class="zc-pi"><div class="zc-pi-ic"><i class="ti ti-lock" aria-hidden="true"></i></div><div class="modal-title" style="margin:0 0 8px">${h(t("zc_prot_t"))}</div><p>${h(t("zc_prot_x"))}</p>
-      <div class="modal-footer"><button type="button" class="btn btn-g btn-sm" onclick="zdCloseModal('modal-zc-prot')">${h(t("zc_ok"))}</button></div></div>`,420);
+      <div class="modal-footer"><button type="button" class="btn btn-o btn-sm" onclick="zdCloseModal('modal-zc-prot');document.querySelector('#zc-prot [data-hide]')?.click()">${h(t("zc_prot_hide"))}</button><button type="button" class="btn btn-g btn-sm" onclick="zdCloseModal('modal-zc-prot')">${h(t("zc_ok"))}</button></div></div>`,420);
   }
-  async function showProt(){const b=protBar();if(!b)return;b.hidden=!(await protOn());}
+  function protKey(){try{return "zd_prot_hide_"+((window.State&&State.tenant&&State.tenant.id)||"x");}catch(_){return "zd_prot_hide_x";}}
+  function protHidden(){try{return localStorage.getItem(protKey())==="1";}catch(_){return false;}}
+  function protHide(v){try{if(v)localStorage.setItem(protKey(),"1");else localStorage.removeItem(protKey());}catch(_){}}
+  window.zcProtShow=function(){protHide(false);showProt();};
+  async function showProt(){const b=protBar();if(!b)return;b.hidden=protHidden()||!(await protOn());}
   if(typeof openConversation==="function"){
     const _oc=openConversation;
     openConversation=function(){const r=_oc.apply(this,arguments);setTimeout(showProt,60);return r;};

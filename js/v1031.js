@@ -124,11 +124,11 @@ function zstRender(){
   let h="";
   if(!_zst.trial_on){
     const d=_zst.since?zdLongDate(_zst.since):"";
-    h=`<div class="zst-off"><i class="ti ti-lock" aria-hidden="true"></i><div><b>Essai gratuit de 14 jours : désactivé${d?" depuis le "+esc(d):""}</b><br><small>Les nouveaux inscrits choisissent une formule tout de suite. Pour une seule personne : bouton « Renouveler l'essai » dans la liste des inscrits.</small></div>
-      <button type="button" class="btn btn-o btn-sm" onclick="zstReactivate()"><i class="ti ti-refresh" aria-hidden="true"></i> Réactiver l'essai de 14 jours</button></div>`;
+    h=`<div class="zst-off"><i class="ti ti-lock" aria-hidden="true"></i><div><b>Essai gratuit de 15 jours : désactivé${d?" depuis le "+esc(d):""}</b><br><small>Les nouveaux inscrits choisissent une formule tout de suite. Pour une seule personne : bouton « Renouveler l'essai » dans la liste des inscrits.</small></div>
+      <button type="button" class="btn btn-o btn-sm" onclick="zstReactivate()"><i class="ti ti-refresh" aria-hidden="true"></i> Réactiver l'essai de 15 jours</button></div>`;
   }else if(fa&&fa.active){
     const o=(v,title,sub)=>`<label class="zst-opt${_zst.after===v?" on":""}"><input type="radio" name="zst-after" value="${v}" ${_zst.after===v?"checked":""} onchange="zstSet('${v}')"><span><b>${title}</b><small>${sub}</small></span></label>`;
-    h=`<span class="fl">Quand la gratuité s'arrête</span><div class="zst-opts" role="radiogroup">${o("paid","Payant directement","Plus d'essai gratuit : les nouveaux inscrits choisissent une formule tout de suite, et ceux inscrits pendant la gratuité aussi.")}${o("trial","Essai gratuit de 14 jours","Comme avant la gratuité, pour les nouveaux inscrits.")}</div>`;
+    h=`<span class="fl">Quand la gratuité s'arrête</span><div class="zst-opts" role="radiogroup">${o("paid","Payant directement","Plus d'essai gratuit : les nouveaux inscrits choisissent une formule tout de suite, et ceux inscrits pendant la gratuité aussi.")}${o("trial","Essai gratuit de 15 jours","Comme avant la gratuité, pour les nouveaux inscrits.")}</div>`;
   }
   if(!h)return;
   const box=document.createElement("div");box.id="zst-box";box.className="fgrp";box.innerHTML=h;
@@ -136,12 +136,12 @@ function zstRender(){
   if(dur)dur.after(box);else{const first=card.querySelector(".fgrp")||card.querySelector(".card")?.firstElementChild;if(first)first.parentNode.insertBefore(box,first.nextSibling);else card.appendChild(box);}
 }
 async function zstSet(v){
-  try{_zst=await api("PUT","/admin/signup-trial",{after:v});zstRender();showToast(v==="paid"?"Après la gratuité : payant directement ✓":"Après la gratuité : essai de 14 jours ✓");}
+  try{_zst=await api("PUT","/admin/signup-trial",{after:v});zstRender();showToast(v==="paid"?"Après la gratuité : payant directement ✓":"Après la gratuité : essai de 15 jours ✓");}
   catch(e){showToast(e.message,"error");zstRender();}
 }
 async function zstReactivate(){
-  if(!confirm("Réactiver l'essai gratuit de 14 jours pour les nouveaux inscrits ?"))return;
-  try{_zst=await api("PUT","/admin/signup-trial",{reactivate:true});zstRender();showToast("Essai de 14 jours réactivé ✓");}
+  if(!confirm("Réactiver l'essai gratuit de 15 jours pour les nouveaux inscrits ?"))return;
+  try{_zst=await api("PUT","/admin/signup-trial",{reactivate:true});zstRender();showToast("Essai de 15 jours réactivé ✓");}
   catch(e){showToast(e.message,"error");}
 }
 if(typeof faRender==="function"){

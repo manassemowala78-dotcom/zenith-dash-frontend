@@ -13,9 +13,15 @@
       if(!k||EXCLUDE.has(k)||seen[k])return;
       if(el.style.display==="none")return;
       const ic=el.querySelector("i"),sp=el.querySelector("span");
-      out.push({key:k,icon:(ic&&ic.className)||"ti ti-app-window",label:((sp&&sp.textContent)||k).trim()});
+      const txt=((sp&&sp.textContent)||el.textContent||"").replace(/\s+/g," ").trim();
+      out.push({key:k,icon:(ic&&ic.className)||"ti ti-app-window",label:txt||k});
       seen[k]=1;
     });
+    const ord=document.querySelector('.nav-i[data-p="orders"]');
+    if(ord&&ord.style.display!=="none"&&!seen.couriers&&typeof V93_PAGES==="object"&&V93_PAGES&&typeof V93_PAGES.couriers==="function"){
+      const i=out.findIndex(x=>x.key==="orders");
+      out.splice(i>=0?i+1:out.length,0,{key:"couriers",icon:"ti ti-truck",label:tr("zl_couriers_t","Livreurs")});
+    }
     return out;
   }
   function libMap(){const m={};library().forEach(x=>m[x.key]=x);return m;}

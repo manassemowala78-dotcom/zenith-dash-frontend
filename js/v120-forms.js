@@ -492,10 +492,13 @@
       ${o.status==="cancelled"&&o.cancel_reason?`<div class="zf-note">${esc(t("zf_reason"))} : ${esc(t("zf_reason_"+String(o.cancel_reason).split(":")[0]))}</div>`:""}
       ${results}${flow}
       ${(o.status==="confirmed"||o.status==="shipping")?`<div class="zf-sec-t">${esc(t("zl_delivery"))}</div><div class="zl-assign-box">${o.courier?`<div class="zl-assigned">${IC.truck}<div class="zl-as-t"><b>${esc(o.courier.name)}</b><small>${esc(t(o.courier.state==="en_route"?"zl_st_en_route":"zl_st_assigned"))}</small></div><button type="button" class="zf-link" data-zl-assign>${esc(t("zl_change"))}</button></div>`:`<button type="button" class="btn btn-o zf-full" data-zl-assign>${IC.truck}<span>${esc(t("zl_assign"))}</span></button>`}</div>`:""}
+      ${o.dest&&(o.dest.geo||o.dest.text)&&!["cancelled","returned","delivered"].includes(o.status)?`<div class="zf-sec-t">${esc(t("zr_dest_t"))}</div>${o.dest.geo?`<p class="zf-sh-s" style="margin:0 0 4px">${esc(t("zr_client_pos"))}${o.dest.geo.acc?` (± ${Math.round(o.dest.geo.acc)} m)`:""}</p>`:""}<div data-zr-order></div>`:""}
       ${(o.status==="cancelled"||o.status==="returned")?`<button type="button" class="btn btn-g zf-full" data-zl-reopen><span class="zl-ic">${ZLUNDO}</span><span>${esc(t("zf_reopen"))}</span></button>`:""}
       ${o.status==="delivered"&&o.invoice_id?`<div class="zf-okbox">${IC.check}<span>${esc(t("zf_invoice_done"))}</span></div>`:""}
       <details class="zf-hist"><summary>${esc(t("zf_history"))}</summary><ul>${hist}</ul></details>
       <button type="button" class="zf-link ${o.blocked?"":"zf-danger"}" data-act="block">${esc(o.blocked?t("zf_unblock"):t("zf_block_num"))}</button>`,"zf-tall");
+    const zrEl=ov.querySelector("[data-zr-order]");
+    if(zrEl&&typeof window.zrMount==="function")window.zrMount(zrEl,{dest:o.dest,live:o.status==="confirmed"||o.status==="shipping",fetch:()=>api("GET",`/orders/${encodeURIComponent(o.id)}/route`)});
     ov.querySelectorAll("[data-res]").forEach(b=>b.addEventListener("click",()=>resultFlow(o,b.dataset.res)));
     ov.querySelectorAll("[data-st]").forEach(b=>b.addEventListener("click",async()=>{
       b.disabled=true;
@@ -640,7 +643,7 @@
           ${offers.length>1?`<div class="zfp-offers">${offers.map((o,i)=>`<button type="button" class="zfp-off${i===0?" on":""}" data-off="${i}" aria-pressed="${i===0}">${esc(o.label)}<b>${esc(money(o.price,d.currency))}</b></button>`).join("")}</div>`:""}`:""}
         <form class="zfp-f" novalidate>${(d.fields||[]).map((fd,i)=>`<label class="zfp-l" for="zfq${i}"><span>${esc(fd.label)}${fd.required?' <i class="zfp-req">*</i>':` <em>${esc(t("zf_pub_optional"))}</em>`}</span>${fieldInput(fd,"","zfq"+i,sz==="l")}</label>`).join("")}
           <input type="text" name="website" id="zfp-hp" tabindex="-1" autocomplete="off" class="zfp-hp" aria-hidden="true">
-          <div class="zfp-err" role="alert" hidden></div></form></main>
+          ${d.kind==="product"&&!preview?`<div data-zr-geo-slot></div>`:""}<div class="zfp-err" role="alert" hidden></div></form></main>
       <footer class="zfp-foot">${d.kind==="product"?`<div class="zfp-tot"><span>${esc(t("zf_pub_total"))}</span><b id="zfp-total"></b></div>`:""}
         <button type="button" class="zfp-send">${esc(btnTxt)}</button><small>${IC.shield}<span>${esc(d.kind==="product"?t("zf_pub_will_call"):tr("zf_pub_privacy",{c:co.name||""}))}</span></small></footer></div>`;
     const feeFor=()=>{const del=d.delivery||{};const fee=Number(del.fee||0);if(!fee)return 0;const free=String(del.free||"").split(/[,;\n]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
@@ -654,6 +657,8 @@
     root.querySelectorAll("select,input").forEach(x=>x.addEventListener("change",upd));
     const ph=root.querySelector(".zfp-photos");
     if(ph)ph.addEventListener("scroll",()=>{const i=Math.round(ph.scrollLeft/Math.max(1,ph.clientWidth));root.querySelectorAll(".zfp-dots span").forEach((s,k)=>s.classList.toggle("on",k===i));},{passive:true});
+    let zrGeo=null;
+    const zrSlot=root.querySelector("[data-zr-geo-slot]");if(zrSlot&&typeof window.zrGeoButton==="function")window.zrGeoButton(zrSlot,g=>{zrGeo=g;});
     root.querySelector(".zfp-send").addEventListener("click",async ev=>{
       const err=root.querySelector(".zfp-err");err.hidden=true;
       const answers={};let bad=null;
@@ -666,7 +671,7 @@
       const b=ev.currentTarget;b.disabled=true;b.textContent=t("zf_pub_sending");
       try{
         const src=(new URLSearchParams(location.search).get("s")||"").slice(0,10);
-        const r=await fetch(`${API_BASE}/public/f/${encodeURIComponent(d.slug)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answers,offer:d.kind==="product"?off:null,src:src||(document.referrer?"web":"direct"),hp:root.querySelector("#zfp-hp").value||null})});
+        const r=await fetch(`${API_BASE}/public/f/${encodeURIComponent(d.slug)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...(zrGeo?{geo:zrGeo}:{}),answers,offer:d.kind==="product"?off:null,src:src||(document.referrer?"web":"direct"),hp:root.querySelector("#zfp-hp").value||null})});
         const j=await r.json().catch(()=>({}));
         if(!r.ok){const det=j&&j.detail;throw new Error(typeof det==="string"?det:Array.isArray(det)?t("zf_pub_check"):t("zf_pub_err"));}
         try{history.replaceState(null,"",location.pathname+"?f="+encodeURIComponent(d.slug)+"&done=1");}catch(_){}
@@ -702,8 +707,8 @@
     if(_zlLeaflet!==null)return _zlLeaflet;
     _zlLeaflet=new Promise((res)=>{
       try{
-        const css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
-        const s=document.createElement("script");s.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        const css=document.createElement("link");css.rel="stylesheet";css.href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
+        const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
         s.onload=()=>res(window.L||null);s.onerror=()=>res(null);document.head.appendChild(s);
         setTimeout(()=>res(window.L||null),6000);
       }catch(_){res(null);}
@@ -717,6 +722,13 @@
       if(!document.getElementById("zfp-live"))return;
       if(!j||!j.active){if(j&&j.step&&j.step!=="shipping"){if(_zlTimer)clearInterval(_zlTimer);renderTrack(document.getElementById("zf-pub"),token);}return;}
       const name=j.courier||"";const upd=tr("zl_updated",{s:zlAgo(j.at)});
+      if(!slot.dataset.on&&j.dest&&(j.dest.geo||j.dest.text)&&typeof window.zrMount==="function"){
+        slot.dataset.on="zr";
+        slot.innerHTML=`<div class="zfp-live-h">${IC.truck}<b>${esc(tr("zl_trk_enroute",{n:name||t("zl_the_courier")}))}</b></div><div id="zfp-zr"></div><p class="zfp-live-s" id="zfp-live-s">${esc(upd)}</p>`;
+        window.zrMount(document.getElementById("zfp-zr"),{dest:j.dest,every:12000,nav:false,fetch:async()=>{const r=await fetch(`${API_BASE}/public/track/${encodeURIComponent(token)}/route`);return r.ok?r.json():null;}});
+        return;
+      }
+      if(slot.dataset.on==="zr"){const s=document.getElementById("zfp-live-s");if(s)s.textContent=upd;return;}
       if(!slot.dataset.on){
         slot.dataset.on="1";
         slot.innerHTML=`<div class="zfp-live-h">${IC.truck}<b>${esc(tr("zl_trk_enroute",{n:name||t("zl_the_courier")}))}</b></div><div id="zfp-map" class="zfp-map"></div><p class="zfp-live-s" id="zfp-live-s">${esc(upd)}</p>`;

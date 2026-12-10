@@ -550,7 +550,7 @@ async function loadAdminUsers(){
   }catch(e){tbody.innerHTML=`<tr><td colspan="10" style="color:var(--red);padding:20px">${esc(e.message)}</td></tr>`;}
 }
 async function resetTrial(id,name){
-  if(!confirm(`Renouveler un essai gratuit de 14 jours pour ${name} ?`))return;
+  if(!confirm(`Renouveler un essai gratuit de 15 jours pour ${name} ?`))return;
   try{await api("PATCH",`/admin/users/${id}/reset-trial`);showToast(`Essai renouvelé pour ${name} ✓`);loadAdminUsers();}
   catch(e){showToast(e.message,"error");}
 }
@@ -635,7 +635,7 @@ function showAuthTab(tab){
   document.querySelector(`[data-tab="${tab}"]`).classList.add("active");
   if(tab==="register"){try{initRegCurrency();}catch(_){}}
 }
-function doLogout(){offlineCacheClear();document.body.classList.remove("zd-app-visible");hideInstallBanner();toggleQuickActions(false);logout();State.restricted=false;applyRestrictedUI();disconnectMessagingWS();if(_expiryInterval){clearInterval(_expiryInterval);_expiryInterval=null;}document.getElementById("app-screen").style.display="none";document.getElementById("blocked-screen").style.display="none";document.getElementById("auth-screen").style.display="flex";document.querySelector(".bottom-nav")?.classList.remove("show");try{showAuthTab("login");showLogin2faStep(false);}catch(_){}}
+function doLogout(){try{const tk=State.token;if(tk)fetch(API_BASE+"/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+tk},keepalive:true}).catch(()=>{});}catch(_){}offlineCacheClear();document.body.classList.remove("zd-app-visible");hideInstallBanner();toggleQuickActions(false);logout();State.restricted=false;applyRestrictedUI();disconnectMessagingWS();if(_expiryInterval){clearInterval(_expiryInterval);_expiryInterval=null;}document.getElementById("app-screen").style.display="none";document.getElementById("blocked-screen").style.display="none";document.getElementById("auth-screen").style.display="flex";document.querySelector(".bottom-nav")?.classList.remove("show");try{showAuthTab("login");showLogin2faStep(false);}catch(_){}}
 
 // ── ÉCRAN DE BLOCAGE (essai/abonnement expiré) ──────────────────────────────
 async function showBlockedScreen(){

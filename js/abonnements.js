@@ -146,10 +146,10 @@ function abPromoChip(k,whileKey){const p=_ab.cat?.promos?.[k]||(k==="referral"?_
 function abReferralHtml(){
   const r=_ab.ref;if(!r)return "";
   const steps=r.discount_tiers.map(([n,p])=>`<div class="ab-step${r.best>=n?" done":""}"><div class="n">${esc(abTr("ab_ref_step",{n:n+(n===35?"+":"")}))}</div><div class="v">−${p} %</div></div>`).join("");
-  const tsteps=r.trial_tiers.map(([n,d])=>`<div class="ab-step${r.best>=n?" done":""}"><div class="n">${esc(abTr("ab_ref_step",{n:n+(n===40?"+":"")}))}</div><div class="v">${(_ab.cat?.trial_days||14)+d} ${esc(t("ab_days"))}</div><div class="n">+${d}</div></div>`).join("");
+  const tsteps=r.trial_tiers.map(([n,d])=>`<div class="ab-step${r.best>=n?" done":""}"><div class="n">${esc(abTr("ab_ref_step",{n:n+(n===40?"+":"")}))}</div><div class="v">${(_ab.cat?.trial_days||15)+d} ${esc(t("ab_days"))}</div><div class="n">+${d}</div></div>`).join("");
   const pct=Math.min(100,r.best/35*100);
   const next=r.next_discount?abTr("ab_ref_next",{n:r.next_discount.missing,p:r.next_discount.pct}):t("ab_ref_max");
-  const tnext=r.next_trial?abTr("ab_ref_trial_next",{n:r.next_trial.missing,d:(_ab.cat?.trial_days||14)+r.next_trial.days}):abTr("ab_ref_trial_max",{d:(_ab.cat?.trial_days||14)+r.trial_bonus_max});
+  const tnext=r.next_trial?abTr("ab_ref_trial_next",{n:r.next_trial.missing,d:(_ab.cat?.trial_days||15)+r.next_trial.days}):abTr("ab_ref_trial_max",{d:(_ab.cat?.trial_days||15)+r.trial_bonus_max});
   return `<div class="card ab-ref" style="margin-top:16px"><div style="font-weight:700;font-size:15px"><i class="ti ti-gift" style="color:var(--green)"></i> ${esc(t("ab_ref_title"))}</div>
     <div style="font-size:13px;color:var(--muted);margin:6px 0 12px">${esc(t("ab_ref_x"))}</div>
     <div class="ab-ref-top"><span>${esc(t("ab_ref_code"))} <code>${esc(r.code||"—")}</code></span><span>${esc(t("ab_ref_filleuls"))} <b>${r.filleuls}</b></span><span>${esc(t("ab_ref_disc_now"))} <b>${r.discount_pct} %</b></span>${r.promo&&r.promo.active===false?"":abPromoChip("referral","ab_promo_while_ref")}</div>
