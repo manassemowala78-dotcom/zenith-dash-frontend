@@ -37,19 +37,10 @@ async function obLock(){
 }
 async function obBio(){try{await lkRegister();}catch(_){}obLock();}
 async function zdOnboard(){
-  // 1) photo choisie à l'étape 1
   const f=window._regPhoto;window._regPhoto=null;
   if(f){try{await uploadAvatar(f);}catch(_){}}
-  if(document.body.classList.contains("zd-client")&&false)return;
-  document.getElementById("auth-screen").style.display="none";
-  // 2) autorisations, 3) verrouillage
-  await new Promise(done=>{
-    let step=2;
-    window._obNext=()=>{if(step===2){step=3;obLock();window.lkAfterSet=obLock;}else{window.lkAfterSet=null;done();}};
-    obPerm();
-  });
   window.lkAfterSet=null;
-  document.getElementById("zd-onb")?.remove();
+  try{document.getElementById("zd-onb")?.remove();}catch(_){}
 }
 function regStepLbl(){const e=document.getElementById("reg-step-lbl");if(e&&typeof abTr==="function")e.textContent=abTr("ob_step",{n:1});}
 if(typeof applyLanguage==="function"){const _regAL=applyLanguage;applyLanguage=function(){const r=_regAL.apply(this,arguments);try{regStepLbl();}catch(_){}return r;};}

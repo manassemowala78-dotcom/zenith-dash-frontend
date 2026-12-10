@@ -228,14 +228,16 @@ window.openInviteModal=function(){
   document.getElementById("invite-role-desc").textContent=t("es_pick_status_x");
   const em=document.getElementById("invite-email"),dn=document.getElementById("invite-display-name"),fo=document.getElementById("invite-found");
   if(em)em.value="";if(dn)dn.value="";if(fo)fo.innerHTML="";
-  if(em&&!em._lk){em._lk=true;let tm=null,sq=0;em.addEventListener("input",()=>{
-    if(fo)fo.innerHTML="";const c=em.value.trim();clearTimeout(tm);if(c.length<3)return;
-    tm=setTimeout(async()=>{const s=++sq;let r;try{r=await api("GET","/team/lookup?contact="+encodeURIComponent(c));}catch(_){return;}
-      if(s!==sq||!fo)return;
-      if(r.found&&r.eligible)fo.innerHTML=`<div style="font-size:12.5px;margin:6px 0;color:var(--green)">✓ ${esc(r.name)}</div>`;
-      else if(r.found)fo.innerHTML=`<div style="font-size:12.5px;margin:6px 0;color:#E0897B">${esc(t("es_lk_"+(r.reason||"no")))}</div>`;
-      else fo.innerHTML=`<div style="font-size:12.5px;margin:6px 0;color:var(--muted)">${esc(t("es_lk_none"))}</div>`;
-    },350);});}
+  _es.pick=null;_es.picker=null;
+  const grp=em?em.closest(".fgrp"):null;
+  if(fo&&typeof window.zlPeoplePicker==="function"){
+    if(grp)grp.style.display="none";
+    fo.innerHTML=`<p style="font-size:12.5px;color:var(--muted);margin:0 0 8px;line-height:1.45">${esc(t("es_inv_by_name"))}</p><div data-es-picker></div>`;
+    _es.picker=window.zlPeoplePicker(fo.querySelector("[data-es-picker]"),{url:"/team/search",
+      blocked:r=>r.eligible?"":t("es_lk_"+(r.reason||"no")),
+      noneHint:q=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(q)?t("es_lk_none"):"",
+      onPick:r=>{_es.pick=r;}});
+  }else if(grp)grp.style.display="";
   document.getElementById("modal-invite").style.display="flex";
 };
 window.onInviteRoleChange=function(){
@@ -249,6 +251,21 @@ window.onRoleSelectChange=function(){
   const d=t("role_desc_"+role);document.getElementById("role-desc").textContent=d&&d!=="role_desc_"+role?d:"";
 };
 window.submitInvite=async function(){
+  const role0=document.getElementById("invite-role").value;
+  if(_es.picker){
+    const q=_es.picker.query();
+    if(_es.pick){
+      if(!role0){flagMissingFields([document.getElementById("invite-role")]);showToast(t("es_pick_status"),"error");return;}
+      const b={account_id:_es.pick.id,role:role0};
+      const dn0=(document.getElementById("invite-display-name")?.value||"").trim();if(dn0)b.display_name=dn0;
+      if(role0==="custom"){b.permissions=selectedCustomModules("invite-custom-box");if(!b.permissions.length){showToast(t("pick_one_section"),"error");return;}}
+      try{await api("POST","/team/invite-account",b);closeInviteModal();showToast(abTr("es_invited_name",{n:_es.pick.name}));_es.pick=null;loadTeam();}
+      catch(e){showToast(e.message,"error");}
+      return;
+    }
+    if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(q)){document.getElementById("invite-email").value=q;}
+    else{showToast(t(q?"zl_pick_first":"es_inv_need_name"),"error");return;}
+  }
   const email=document.getElementById("invite-email").value.trim();
   const role=document.getElementById("invite-role").value;
   if(!email){flagMissingFields([document.getElementById("invite-email")]);return;}
@@ -281,7 +298,7 @@ window.loadTeam=async function(){
       <td>${m.can_manage?`<button class="btn btn-sm btn-r" onclick="removeMember('${m.id}','${escJs(m.name)}')" aria-label="${esc(t("es_remove"))} ${esc(m.name)}"><i class="ti ti-trash"></i></button>`:""}</td></tr>`).join("")
     :`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">${t("no_members_yet")}</td></tr>`;}
   const ib=document.getElementById("team-invites-list");
-  if(ib)ib.innerHTML=d.pending_invites.length?d.pending_invites.map(i=>`<div class="es-inv"><div><div style="font-size:13px">${esc(i.email)} <span class="badge bb">${esc(esRoleName(i.role,i.role_label))}</span></div><div style="font-family:var(--mono);font-size:10px;color:var(--muted)">${t("sent_on")} ${fmtDate(i.created_at)}</div></div>
+  if(ib)ib.innerHTML=d.pending_invites.length?d.pending_invites.map(i=>`<div class="es-inv"><div><div style="font-size:13px">${i.by_name&&i.name?`<b>${esc(i.name)}</b> <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">${esc(i.email)}</span>`:esc(i.email)} <span class="badge bb">${esc(esRoleName(i.role,i.role_label))}</span></div><div style="font-family:var(--mono);font-size:10px;color:var(--muted)">${t("sent_on")} ${fmtDate(i.created_at)}</div></div>
       <div style="display:flex;gap:6px"><button class="btn btn-sm btn-o" onclick="showInviteLink('${i.token}')"><i class="ti ti-link"></i> ${t("btn_link")}</button><button class="btn btn-sm btn-r" onclick="cancelInvite('${i.id}')" aria-label="${esc(t("btn_cancel"))}"><i class="ti ti-x"></i></button></div></div>`).join("")
     :`<div style="color:var(--muted);font-size:13px">${t("no_pending_invites")}</div>`;
   esTeamExtras(d);

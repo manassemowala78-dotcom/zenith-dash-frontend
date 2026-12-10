@@ -273,7 +273,7 @@ async function openDeepLink(page,conv,action){
   const quick=QUICK_ACTIONS.find(a=>a.page===page);
   if(action==="new"&&quick&&quickActionAllowed(quick)){runQuickAction(QUICK_ACTIONS.indexOf(quick));return true;}
   if(page==="admin"&&State.tenant?.is_creator){navigate("admin");return true;}
-  if(page&&(DEEP_LINK_PAGES.includes(page)||(/^[a-z_]+$/.test(page)&&document.getElementById(`page-${page}`)))){navigate(page);return true;}
+  if(page&&(DEEP_LINK_PAGES.includes(page)||(/^[a-z][a-z0-9_]{0,40}$/.test(page)&&(document.getElementById(`page-${page}`)||(typeof V93_PAGES==="object"&&V93_PAGES&&Object.prototype.hasOwnProperty.call(V93_PAGES,page)&&typeof V93_PAGES[page]==="function"))))){navigate(page);return true;}
   return false;
 }
 if("serviceWorker" in navigator){
@@ -615,12 +615,12 @@ async function handleRegister(e){
   e.preventDefault();
   showErr("reg-err","");
   if(!registerTermsOk())return;
+  const isClient=typeof _regAccountType==="string"&&_regAccountType==="client";
   const btn=document.getElementById("reg-btn");const label=btn.innerHTML;btn.textContent=t("reg_creating");btn.disabled=true;
   try{
-    const isClient=typeof _regAccountType==="string"&&_regAccountType==="client";
     await register({name:document.getElementById("reg-name").value,email:document.getElementById("reg-email").value,
       password:document.getElementById("reg-password").value,company_name:isClient?null:(document.getElementById("reg-company").value||null),
-      referral_code:isClient?null:(document.getElementById("reg-referral").value.trim()||null),birth_date:registerBirthValue(),accept_terms:true,
+      referral_code:(document.getElementById("reg-referral").value.trim()||null),birth_date:registerBirthValue(),accept_terms:true,
       sector:isClient?null:(typeof _regSector==="string"?_regSector:"pme"),account_type:isClient?"client":"manager",
       country:document.getElementById("reg-country")?.value||"CD",currency:isClient?null:(document.getElementById("reg-currency")?.value||null)});
     window._zdJustRegistered=true;
@@ -986,7 +986,7 @@ async function activateCreator(){
     document.getElementById("creator-input").value="";
     const navAdmin=document.getElementById("nav-admin");
     if(navAdmin) navAdmin.style.display="flex";
-    navigate("dashboard");
+    (window.zdNavForce||navigate)("dashboard");
   }catch(e){showToast(e.message,"error");}
 }
 

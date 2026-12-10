@@ -108,15 +108,24 @@ function renderLanding(){
   l.innerHTML=`<div class="ld1">
     <div class="ld1-top"><div class="ld1-brand"><span class="ld-logo">⚡</span> Zenith <span style="color:var(--green)">Dash</span></div>
       <select class="inp ld1-lang" aria-label="${esc(t("lbl_language")||"Langue")}" onchange="applyLanguage(this.value);renderLanding()">${langs}</select></div>
-    <div class="ld1-mid"><h1>${esc(t("ld_pick_t"))}</h1><p>${esc(t("ld_pick_x"))}</p>
-      <div class="ld1-grid">${SECTOR_KEYS.map(k=>{const m=SECTOR_META[k];return `<button type="button" class="ld1-sec" style="--sc:${m.color}" onclick="ldPickSector('${k}')"><span class="ld1-ic"><i class="ti ti-${m.icon}" aria-hidden="true"></i></span><span class="ld1-tx"><b>${esc(t("sector_short_"+k))}</b><small>${esc(t("sector_tagline_"+k))}</small></span></button>`;}).join("")}</div>
+    <div class="ld1-mid"><h1>${esc(t("ld_role_t"))}</h1><p>${esc(t("ld_role_x"))}</p>
+      <div class="ld1-roles" style="display:flex;flex-direction:column;gap:14px;margin:10px 0 12px">${[["manager","ti-building-store"],["client","ti-shopping-bag"]].map(r=>`<button type="button" class="ld1-role" onclick="ldPickRole('${r[0]}')" style="display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:1.5px solid rgba(120,120,110,.18);border-radius:18px;padding:16px;cursor:pointer;width:100%;font:inherit;color:inherit">
+        <span style="width:46px;height:46px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;background:${r[0]==="client"?"#fff1e9":"#eef4ef"};color:var(--green);font-size:22px"><i class="ti ${r[1]}" aria-hidden="true"></i></span>
+        <span style="flex:1;min-width:0"><b style="display:block;font-size:17px">${esc(t("reg_type_"+r[0]+"_t"))}</b><small style="display:block;color:var(--muted);font-size:12.5px;margin-top:2px">${esc(t("reg_type_"+r[0]+"_x"))}</small><em style="display:inline-block;margin-top:8px;font-style:normal;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:${r[0]==="client"?"rgba(0,180,110,.14)":"rgba(120,80,200,.14)"};color:${r[0]==="client"?"#1f8b5a":"#6b4fa0"}">${esc(t("reg_type_"+r[0]+"_badge"))}</em></span>
+        <i class="ti ti-chevron-right" style="color:var(--muted);font-size:22px" aria-hidden="true"></i></button>`).join("")}</div>
+      <div style="text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:8px">${esc(t("ld_role_switch"))}</div>
       <div class="ld1-legal"><a href="#" onclick="event.preventDefault();ldOpenPricing()">${esc(t("ld_pricing"))}</a>${legalLinksInner?` · ${legalLinksInner()}`:""}</div></div>
-    <div class="ld1-bar"><button type="button" class="ld1-go" onclick="hideLanding('register')">${esc(t("ld_create"))}</button><button type="button" class="ld1-in" onclick="hideLanding('login')">${esc(t("btn_login"))}</button></div></div>`;
+    <div class="ld1-bar"><button type="button" class="ld1-in" onclick="hideLanding('login')" style="flex:1">${esc(t("btn_login"))}</button></div></div>`;
 }
 function ldPickSector(k){
   try{_regSector=k;}catch(_){}
   hideLanding("register");
   try{renderRegisterSectors();}catch(_){}
+}
+function ldPickRole(role){
+  hideLanding("register");
+  try{if(typeof abRegRole==="function")abRegRole(role==="client"?"client":"manager");}catch(_){}
+  try{window.scrollTo(0,0);}catch(_){}
 }
 async function ldOpenPricing(){
   let ov=document.getElementById("ld-price-ov");if(ov)ov.remove();

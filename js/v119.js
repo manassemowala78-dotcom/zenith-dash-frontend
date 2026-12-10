@@ -134,6 +134,7 @@ if(typeof zdOwnItems==="function"){
 }
 
 const ZNG={user:false,allow:0};
+window.zdNavForce=function(p){ZNG.allow++;try{return navigate(p);}finally{ZNG.allow=Math.max(0,ZNG.allow-1);}};
 function znActive(){return (document.querySelector(".page.active")?.id||"").replace(/^page-/,"");}
 function znUserEvent(){try{const ev=window.event;return !!(ev&&ev.isTrusted!==false&&/^(click|keydown|keyup|pointerup|touchend|submit|change|input)$/.test(ev.type));}catch(_){return false;}}
 if(typeof navigate==="function"){
@@ -148,11 +149,16 @@ if(typeof navigate==="function"){
           if(p==="myspace"&&!client&&cur&&cur!=="myspace")return;
           const home=typeof UI==="object"&&UI&&UI.p&&UI.p.home;
           if(ZNG.user&&home&&p===home&&p!=="dashboard")return;
+          if(p==="dashboard"&&cur&&cur!=="zdlock"&&document.getElementById("page-"+cur)){try{console.info("[ZD] retour automatique vers l’accueil bloqué depuis",cur);}catch(_){}return;}
         }
       }
     }catch(_){}
     return _znNavG.apply(this,arguments);
   };
+}
+if(typeof showAppLayout==="function"){
+  const _znSAL=showAppLayout;
+  showAppLayout=async function(){ZNG.allow++;try{return await _znSAL.apply(this,arguments);}finally{ZNG.allow=Math.max(0,ZNG.allow-1);}};
 }
 if(typeof openDeepLink==="function"){
   const _znODL=openDeepLink;

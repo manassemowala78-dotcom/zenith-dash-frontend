@@ -149,7 +149,7 @@ async function nfPulse(){
       if(State.tenant&&JSON.stringify(mods)!==JSON.stringify(State.tenant.special_modules||{})){
         State.tenant.special_modules=mods;try{localStorage.setItem("zd_tenant",JSON.stringify(State.tenant));}catch(_){}
         if(typeof zdRenderSpecialNav==="function")zdRenderSpecialNav();
-        if(!mods.carts&&!State.tenant.is_creator&&document.getElementById("page-carts")?.classList.contains("active"))navigate("dashboard");
+        if(!mods.carts&&!State.tenant.is_creator&&document.getElementById("page-carts")?.classList.contains("active"))(window.zdNavForce||navigate)("dashboard");
       }
       _nfSince=r.now;
     }
