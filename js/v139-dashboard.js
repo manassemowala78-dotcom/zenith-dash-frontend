@@ -2,7 +2,15 @@
 (function(){
   const EXCLUDE=new Set(["dashboard","profile","notifications","help"]);
   const MAX=30;
-  function key(){try{return "zd_dash_pins_"+((window.State&&State.tenant&&State.tenant.id)||"x");}catch(_){return "zd_dash_pins_x";}}
+  function key(){
+    try{
+      const id=(typeof State!=="undefined"&&State&&State.tenant&&State.tenant.id)||"";
+      if(!id)return "zd_dash_pins_x";
+      const k="zd_dash_pins_"+id;
+      if(localStorage.getItem(k)===null){const old=localStorage.getItem("zd_dash_pins_x");if(old!==null){localStorage.setItem(k,old);localStorage.removeItem("zd_dash_pins_x");}}
+      return k;
+    }catch(_){return "zd_dash_pins_x";}
+  }
   function getPins(){try{const a=JSON.parse(localStorage.getItem(key())||"[]");return Array.isArray(a)?a.filter(x=>typeof x==="string"):[];}catch(_){return [];}}
   function setPins(a){try{localStorage.setItem(key(),JSON.stringify(a.slice(0,MAX)));}catch(_){}}
 

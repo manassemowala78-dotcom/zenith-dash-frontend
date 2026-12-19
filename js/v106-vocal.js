@@ -86,7 +86,34 @@ document.addEventListener("keydown",e=>{
   else if(e.key===" "||e.key==="Enter"){zvToggle(el);e.preventDefault();}
 });
 // Durée affichée sans lancer la lecture : on la lit quand le message devient visible
-function zvProbe(el){if(el._probed)return;el._probed=true;if(!+el.dataset.dur)zvAudio(el);}
+function zvProbe(el){if(el._probed)return;el._probed=true;zvAudio(el);}
+async function zvMeasure(blob){
+  if(!blob||!blob.size)return 0;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){
+      const ac=new AC();
+      try{
+        const buf=await blob.arrayBuffer();
+        const d=await new Promise((ok,ko)=>{const p=ac.decodeAudioData(buf,x=>ok(x),ko);if(p&&p.then)p.then(ok,ko);});
+        if(d&&isFinite(d.duration)&&d.duration>0)return d.duration;
+      }finally{try{ac.close();}catch(_){}}
+    }
+  }catch(_){}
+  try{
+    const url=URL.createObjectURL(blob);
+    const d=await new Promise(ok=>{
+      const a=new Audio();a.preload="metadata";let done=false;
+      const fin=v=>{if(done)return;done=true;try{a.src="";}catch(_){}URL.revokeObjectURL(url);ok(v);};
+      a.addEventListener("loadedmetadata",()=>{if(isFinite(a.duration)&&a.duration>0)fin(a.duration);else{try{a.currentTime=1e101;}catch(_){fin(0);}}});
+      a.addEventListener("durationchange",()=>{if(isFinite(a.duration)&&a.duration>0)fin(a.duration);});
+      a.addEventListener("error",()=>fin(0));
+      setTimeout(()=>fin(0),4000);
+      a.src=url;
+    });
+    return d||0;
+  }catch(_){return 0;}
+}
 (function(){
   if(!window.IntersectionObserver)return;
   ZV.io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){zvProbe(x.target);ZV.io.unobserve(x.target);}}),{rootMargin:"200px"});

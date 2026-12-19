@@ -344,7 +344,7 @@ function _stopRecordingInternal(){
     if(!_mediaRecorder||_mediaRecorder.state==="inactive"){resolve(null);return;}
     _mediaRecorder.onstop=()=>{
       _mediaRecorder.stream.getTracks().forEach(tr=>tr.stop());
-      resolve(new Blob(_recordedChunks,{type:"audio/webm"}));
+      resolve(new Blob(_recordedChunks,{type:(_mediaRecorder&&_mediaRecorder.mimeType)||"audio/webm"}));
     };
     _mediaRecorder.stop();
   });
@@ -357,8 +357,12 @@ async function stopVoiceRecording(){
   const blob=await _stopRecordingInternal();
   _mediaRecorder=null;
   if(!blob||blob.size===0)return;
-  const secs=Math.max(1,Math.round((Date.now()-_recordingStartTime)/1000));
-  const file=new File([blob],`voice-${Date.now()}-${secs}s.webm`,{type:"audio/webm"});
+  const wall=(Date.now()-_recordingStartTime)/1000;
+  let real=0;try{if(typeof zvMeasure==="function")real=await zvMeasure(blob);}catch(_){real=0;}
+  const secs=Math.max(1,Math.round(real>0?real:wall));
+  const vt=blob.type&&blob.type.indexOf("audio/")===0?blob.type.split(";")[0]:"audio/webm";
+  const vx=vt==="audio/mp4"||vt==="audio/x-m4a"||vt==="audio/aac"?"m4a":vt==="audio/ogg"?"ogg":"webm";
+  const file=new File([blob],`voice-${Date.now()}-${secs}s.${vx}`,{type:vx==="m4a"?"audio/mp4":vx==="ogg"?"audio/ogg":"audio/webm"});
   await sendFileMessage(file);
 }
 async function cancelVoiceRecording(){

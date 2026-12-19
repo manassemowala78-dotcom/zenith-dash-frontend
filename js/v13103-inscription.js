@@ -4,7 +4,7 @@
   const OV={fr:{CD:"République démocratique du Congo",CG:"République du Congo"},en:{CD:"DR Congo",CG:"Republic of the Congo"},es:{CD:"República Democrática del Congo",CG:"República del Congo"},ar:{CD:"جمهورية الكونغو الديمقراطية",CG:"جمهورية الكونغو"},sw:{CD:"Jamhuri ya Kidemokrasia ya Kongo",CG:"Jamhuri ya Kongo"},ln:{CD:"Republíki ya Kongó Demokratíki",CG:"Republíki ya Kongó"}};
   const EUR="AD AT CY EE FI GR HR IE LT LU LV MC ME MT SI SK SM VA XK GF GP MQ RE YT PM BL MF".split(" ");
   try{if(typeof COUNTRY_CUR==="object"){EUR.forEach(c=>{if(!COUNTRY_CUR[c])COUNTRY_CUR[c]="EUR";});}}catch(_){}
-  function lang(){try{return (window.State&&State.lang)||document.documentElement.lang||"fr";}catch(_){return "fr";}}
+  function lang(){try{return ((typeof State!=="undefined"&&State)&&State.lang)||document.documentElement.lang||"fr";}catch(_){return "fr";}}
   function names(l){
     let dn=null;try{dn=new Intl.DisplayNames([l==="ln"?"ln":l],{type:"region"});}catch(_){dn=null;}
     const ov=OV[l]||{};

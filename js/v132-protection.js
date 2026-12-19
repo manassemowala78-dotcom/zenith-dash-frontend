@@ -29,7 +29,7 @@
     zdModal("modal-zc-prot",`<div class="zc-pi"><div class="zc-pi-ic"><i class="ti ti-lock" aria-hidden="true"></i></div><div class="modal-title" style="margin:0 0 8px">${h(t("zc_prot_t"))}</div><p>${h(t("zc_prot_x"))}</p>
       <div class="modal-footer"><button type="button" class="btn btn-o btn-sm" onclick="zdCloseModal('modal-zc-prot');document.querySelector('#zc-prot [data-hide]')?.click()">${h(t("zc_prot_hide"))}</button><button type="button" class="btn btn-g btn-sm" onclick="zdCloseModal('modal-zc-prot')">${h(t("zc_ok"))}</button></div></div>`,420);
   }
-  function protKey(){try{return "zd_prot_hide_"+((window.State&&State.tenant&&State.tenant.id)||"x");}catch(_){return "zd_prot_hide_x";}}
+  function protKey(){try{return "zd_prot_hide_"+(((typeof State!=="undefined"&&State)&&State.tenant&&State.tenant.id)||"x");}catch(_){return "zd_prot_hide_x";}}
   function protHidden(){try{return localStorage.getItem(protKey())==="1";}catch(_){return false;}}
   function protHide(v){try{if(v)localStorage.setItem(protKey(),"1");else localStorage.removeItem(protKey());}catch(_){}}
   window.zcProtShow=function(){protHide(false);showProt();};
