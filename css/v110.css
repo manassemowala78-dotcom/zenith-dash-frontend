@@ -157,3 +157,9 @@ html.zd-soft .mv-pop .ti,html.zd-soft .mv-pop svg,html.zd-soft #cm-attach-menu .
 .trial-bar.zx-tbar>.ti{flex:none}
 @media (max-width:480px){.trial-bar.zx-tbar{font-size:12.5px;padding:7px 12px;gap:8px}}
 .zx-c>.zav{flex:none}
+.zx-lcard{margin-top:10px}.zx-lcard[aria-busy=true]{min-height:0}
+.zx-lc-a{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;background:var(--surface,transparent)}
+.zx-lc-a img{width:100%;max-height:260px;object-fit:cover;display:block;background:var(--border)}
+.zx-lc-b{padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}.zx-lc-b b{overflow-wrap:anywhere}.zx-lc-b small{color:var(--muted)}
+.zx-lc-f{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}.zx-lc-f em{font-style:normal;font-weight:800;color:var(--green)}
+.zx-lc-go{padding:8px 14px;border-radius:10px;background:var(--green);color:#06210F;font-weight:800;font-size:13.5px}

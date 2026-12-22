@@ -120,19 +120,30 @@ function ciRename(id){
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("ci-rn-save").click();if(e.key==="Escape")close();});
 }
 // ── Photo en grand : zoom à deux doigts / double toucher / molette ──
-function zdPhotoViewer(src,name){
+function zdPhotoViewer(src,name,opts){
+  opts=opts||{};
+  const list=Array.isArray(opts.list)&&opts.list.length?opts.list.slice(0,20):[src];
+  let idx=Math.max(0,Math.min(list.length-1,opts.index!=null?opts.index:list.indexOf(src)));if(idx<0)idx=0;
+  const multi=list.length>1;
+  const subOf=()=>opts.sub==="post"?(multi?t("pv_post_photo_n").replace("{n}",idx+1).replace("{t}",list.length):t("pv_post_photo")):t("ci_photo_of");
   let ov=document.getElementById("zd-photo-v");if(ov)ov.remove();
   ov=document.createElement("div");ov.id="zd-photo-v";ov.className="zd-photo-v";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
-  ov.innerHTML=`<div class="zd-pv-top"><button type="button" class="mv-vw-b" aria-label="${esc(t("btn_close"))}"><i class="ti ti-x" aria-hidden="true"></i></button><span><b>${esc(name||"")}</b><small>${esc(t("ci_photo_of"))}</small></span></div>
-    <div class="zd-pv-stage"><img src="${esc(src)}" alt="${esc(name||"")}" draggable="false"></div><div class="zd-pv-hint">${esc(t("ci_photo_hint"))}</div>`;
+  ov.innerHTML=`<div class="zd-pv-top"><button type="button" class="mv-vw-b" aria-label="${esc(t("btn_close"))}"><i class="ti ti-x" aria-hidden="true"></i></button><span><b>${esc(name||"")}</b><small id="zd-pv-sub">${esc(subOf())}</small></span></div>
+    <div class="zd-pv-stage"><img src="${esc(list[idx])}" alt="${esc(name||"")}" draggable="false"></div>
+    ${multi?`<button type="button" class="zd-pv-nav prev" aria-label="${esc(t("pv_prev"))}"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><button type="button" class="zd-pv-nav next" aria-label="${esc(t("pv_next"))}"><i class="ti ti-chevron-right" aria-hidden="true"></i></button><div class="zd-pv-dots">${list.map((_,i)=>`<i class="${i===idx?"on":""}"></i>`).join("")}</div>`:""}
+    <div class="zd-pv-hint">${esc(multi?t("pv_hint_multi"):t("ci_photo_hint"))}</div>`;
   document.body.appendChild(ov);
   const img=ov.querySelector("img"),stage=ov.querySelector(".zd-pv-stage");
   let sc=1,tx=0,ty=0,pts=new Map(),d0=0,sc0=1,last=null,lastTap=0;
   const apply=()=>{img.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;};
   const clamp=()=>{if(sc<=1){sc=1;tx=ty=0;}};
+  const show=i=>{if(!multi)return;idx=(i+list.length)%list.length;sc=1;tx=ty=0;apply();img.src=list[idx];
+    const sb=ov.querySelector("#zd-pv-sub");if(sb)sb.textContent=subOf();ov.querySelectorAll(".zd-pv-dots i").forEach((d,k)=>d.classList.toggle("on",k===idx));};
   const close=()=>{ov.remove();document.removeEventListener("keydown",onkey);};
-  const onkey=e=>{if(e.key==="Escape")close();};document.addEventListener("keydown",onkey);
+  const onkey=e=>{if(e.key==="Escape")close();else if(multi&&e.key==="ArrowRight")show(idx+1);else if(multi&&e.key==="ArrowLeft")show(idx-1);};document.addEventListener("keydown",onkey);
   ov.querySelector(".zd-pv-top button").onclick=close;
+  ov.querySelector(".zd-pv-nav.prev")?.addEventListener("click",()=>show(idx-1));
+  ov.querySelector(".zd-pv-nav.next")?.addEventListener("click",()=>show(idx+1));
   stage.addEventListener("click",e=>{if(e.target===stage&&sc===1)close();});
   stage.addEventListener("wheel",e=>{e.preventDefault();sc=Math.min(5,Math.max(1,sc*(e.deltaY<0?1.15:0.87)));clamp();apply();},{passive:false});
   stage.addEventListener("pointerdown",e=>{stage.setPointerCapture&&stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -143,9 +154,10 @@ function zdPhotoViewer(src,name){
     else if(sc>1&&last){tx+=e.clientX-last.x;ty+=e.clientY-last.y;last={x:e.clientX,y:e.clientY};apply();}});
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2)d0=0;last=pts.size===1?[...pts.values()][0]:null;};
   stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
-  // glisser vers le bas (sans zoom) pour fermer
-  let y0=null;stage.addEventListener("touchstart",e=>{y0=e.touches.length===1&&sc===1?e.touches[0].clientY:null;},{passive:true});
-  stage.addEventListener("touchend",e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>110)close();y0=null;},{passive:true});
+  let y0=null,x0=null,many=false;
+  stage.addEventListener("touchstart",e=>{many=e.touches.length>1;const one=e.touches.length===1&&sc===1;y0=one?e.touches[0].clientY:null;x0=one?e.touches[0].clientX:null;},{passive:true});
+  stage.addEventListener("touchend",e=>{if(many||x0==null){y0=x0=null;return;}const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+    if(multi&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3)show(idx+(dx<0?1:-1));else if(dy>110&&Math.abs(dy)>Math.abs(dx))close();y0=x0=null;},{passive:true});
   ov.querySelector(".zd-pv-top button").focus();
 }
 function wishBirthday(){

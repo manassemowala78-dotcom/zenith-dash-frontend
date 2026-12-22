@@ -674,7 +674,8 @@
         const r=await fetch(`${API_BASE}/public/f/${encodeURIComponent(d.slug)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...(zrGeo?{geo:zrGeo}:{}),answers,offer:d.kind==="product"?off:null,src:src||(document.referrer?"web":"direct"),hp:root.querySelector("#zfp-hp").value||null})});
         const j=await r.json().catch(()=>({}));
         if(!r.ok){const det=j&&j.detail;throw new Error(typeof det==="string"?det:Array.isArray(det)?t("zf_pub_check"):t("zf_pub_err"));}
-        try{history.replaceState(null,"",location.pathname+"?f="+encodeURIComponent(d.slug)+"&done=1");}catch(_){}
+        try{if(j.track)history.replaceState(null,"","/?suivi="+encodeURIComponent(j.track));else history.replaceState(null,"",location.pathname+"?f="+encodeURIComponent(d.slug)+"&done=1");}catch(_){}
+        try{window.zdRememberOrder&&window.zdRememberOrder(j,(d.company||{}).name||j.company||"");}catch(_){}
         renderThanks(root,j,d);
       }catch(e){err.textContent=e.message||t("zf_pub_err");err.hidden=false;b.disabled=false;b.textContent=btnTxt;}
     });

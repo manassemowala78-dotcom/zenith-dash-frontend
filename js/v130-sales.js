@@ -295,6 +295,7 @@
     const start=d.cover!=null?d.cover:0;
     const order=media.length?[start].concat(media.map((_,i)=>i).filter(i=>i!==start)):[];
     const q={};(d.items||[]).forEach((it,i)=>{q[it.id]=(!it.soldout&&(i===0||!d.multi)&&i===0)?1:0;});
+    const C=zsCart(d);
     const fields=d.fields||[];
     const zones=d.zones||[];
     const cityOpts=zones.map(z=>z.city);
@@ -315,19 +316,25 @@
           <div><span class="zsp-pr">${esc(money(it.price,d.currency))}</span>${it.old_price?` <s>${esc(money(it.old_price,d.currency))}</s>`:""}</div>
           ${it.soldout?`<small class="zsp-low">${esc(t("zs_p_soldout"))}</small>`:d.show_stock&&it.stock!=null?`<small class="${it.stock<=5?"zsp-low":""}">${esc(it.stock<=5?tr("zs_p_only",{n:it.stock}):tr("zs_p_stock",{n:it.stock}))}</small>`:""}</div>
           ${it.soldout?"":`<div class="zsp-q"><button type="button" data-m="-1" aria-label="${esc(t("zs_p_less"))}">−</button><b data-q>0</b><button type="button" data-m="1" aria-label="${esc(t("zs_p_more"))}">+</button></div>`}</div>`).join("")}</div>
+        <div id="zsp-cart" class="zsp-cart" hidden></div>
+        <section id="zsp-more" class="zsp-more" hidden></section>
         <form class="zfp-f" novalidate>${fields.map((fd,i)=>`<label class="zfp-l" for="zsq${i}"><span>${esc(fd.label)}${fd.required?' <i class="zfp-req">*</i>':` <em>${esc(t("zf_pub_optional"))}</em>`}</span>${fd.id==="city"?cityInput(fd,i):F().fieldInput(fd,"","zsq"+i,false)}</label>`).join("")}
           <input type="text" name="website" id="zsp-hp" tabindex="-1" autocomplete="off" class="zfp-hp" aria-hidden="true"><div class="zfp-err" role="alert" hidden></div></form></main>
       <footer class="zfp-foot" style="--zfc:${esc(color)}"><div class="zfp-tot"><span id="zsp-sum"></span><b id="zsp-total"></b></div><button type="button" class="zfp-send">${esc(t("zs_p_send"))}</button><small>${IC("shield")}<span>${esc(t("zs_p_cod"))}</span></small></footer>`);
     const first=(d.items||[]).find(i=>!i.soldout);if(first)q[first.id]=1;
+    const mine=C.lines.filter(l=>l.s===d.slug);
+    if(mine.length||C.lines.length){Object.keys(q).forEach(k=>q[k]=0);mine.forEach(l=>{const it=(d.items||[]).find(x=>x.id===l.id);if(it&&!it.soldout)q[l.id]=Math.min(99,l.q);});}
     const ci=fields.findIndex(f=>f.id==="city");
     const cityVal=()=>{if(ci<0)return "";const s=root.querySelector("#zsq"+ci);if(!s)return "";if(s.value==="__other")return (root.querySelector(`#zsq${ci}o`)?.value||"").trim();return (s.value||"").trim();};
     const feeOf=()=>{if(!zones.length)return {fee:0,call:false};const v=cityVal().toLowerCase();if(!v)return {fee:0,call:false,none:true};const z=zones.find(x=>x.city.toLowerCase()===v);return z?{fee:Number(z.fee)||0,call:false}:{fee:0,call:true};};
     const upd=()=>{
-      let n=0,sub=0;(d.items||[]).forEach(it=>{const k=q[it.id]||0;n+=k;sub+=k*it.price;const el=root.querySelector(`.zsp-it[data-id="${CSS.escape(it.id)}"] [data-q]`);if(el)el.textContent=k;
+      C.sync(d,q);
+      let n=0,sub=0;C.others(d.slug).forEach(l=>{n+=l.q;sub+=l.q*l.p;});(d.items||[]).forEach(it=>{const k=q[it.id]||0;n+=k;sub+=k*it.price;const el=root.querySelector(`.zsp-it[data-id="${CSS.escape(it.id)}"] [data-q]`);if(el)el.textContent=k;
         const row=root.querySelector(`.zsp-it[data-id="${CSS.escape(it.id)}"]`);if(row)row.classList.toggle("on",k>0);});
       const f=feeOf();
       root.querySelector("#zsp-sum").textContent=n?tr(n>1?"zs_p_n_items":"zs_p_n_item",{n})+(f.call?` · ${t("zs_p_fee_call")}`:f.fee?` · ${tr("zs_p_fee",{f:money(f.fee,d.currency)})}`:zones.length&&!f.none?` · ${t("zs_p_free_l")}`:""):t("zs_p_none");
       root.querySelector("#zsp-total").textContent=money(sub+f.fee,d.currency);
+      C.paint(root,d,upd);
     };
     root.querySelectorAll(".zsp-it").forEach(row=>{
       const id=row.dataset.id;const it=d.items.find(x=>x.id===id);
@@ -339,6 +346,7 @@
     if(ci>=0){const s=root.querySelector("#zsq"+ci);s?.addEventListener("change",()=>{const o=root.querySelector(`#zsq${ci}o`);if(o)o.hidden=s.value!=="__other";upd();});root.querySelector(`#zsq${ci}o`)?.addEventListener("input",upd);s?.addEventListener("input",upd);}
     root.querySelectorAll(".zf-ch").forEach(g=>g.querySelectorAll(".zf-ch-b").forEach(b=>b.addEventListener("click",()=>{g.querySelectorAll(".zf-ch-b").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b));});g.querySelector("input").value=b.dataset.v;})));
     upd();
+    C.loadMore(root,d,upd);
     const tr_=root.querySelector(".zsp-track");
     const go=k=>{if(!tr_)return;tr_.scrollTo({left:k*tr_.clientWidth,behavior:"smooth"});};
     root.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(+b.dataset.go)));
@@ -349,7 +357,8 @@
     root.querySelector(".zfp-send").addEventListener("click",async ev=>{
       const err=root.querySelector(".zfp-err");err.hidden=true;
       const lines=Object.entries(q).filter(([,k])=>k>0).map(([id,k])=>({id,qty:k}));
-      if(!lines.length){err.textContent=t("zs_p_pick_one");err.hidden=false;root.querySelector(".zsp-items")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
+      const extra=C.others(d.slug);
+      if(!lines.length&&!extra.length){err.textContent=t("zs_p_pick_one");err.hidden=false;root.querySelector(".zsp-items")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
       const answers={};let bad=null;
       fields.forEach((fd,i)=>{let v;if(fd.id==="city")v=cityVal();else{const el=root.querySelector("#zsq"+i);v=(el?.value||"").trim();}answers[fd.id]=v;
         const el=root.querySelector("#zsq"+i);el?.closest(".zfp-l")?.classList.remove("zfp-bad");
@@ -359,16 +368,80 @@
       const b=ev.currentTarget;b.disabled=true;b.textContent=t("zf_pub_sending");
       try{
         const src=(new URLSearchParams(location.search).get("s")||"").slice(0,10);
-        const r=await fetch(`${API_BASE}/public/p/${encodeURIComponent(d.slug)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lines,answers,src:src||(document.referrer?"web":"direct"),hp:root.querySelector("#zsp-hp").value||null})});
+        const body={answers,src:src||(document.referrer?"web":"direct"),hp:root.querySelector("#zsp-hp").value||null};
+        const r=extra.length
+          ?await fetch(`${API_BASE}/public/p/${encodeURIComponent(d.slug)}/cart`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,lines:lines.map(l=>({slug:d.slug,id:l.id,qty:l.qty})).concat(extra.map(l=>({slug:l.s,id:l.id,qty:l.q})))})})
+          :await fetch(`${API_BASE}/public/p/${encodeURIComponent(d.slug)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,lines})});
         const j=await r.json().catch(()=>({}));
         if(!r.ok){const det=j&&j.detail;throw new Error(typeof det==="string"?det:Array.isArray(det)?t("zf_pub_check"):t("zf_pub_err"));}
         clearInterval(ZS._cd);
-        try{history.replaceState(null,"",location.pathname+"?sl="+encodeURIComponent(d.slug)+"&done=1");}catch(_){}
+        C.clear();
+        try{if(j.track)history.replaceState(null,"","/?suivi="+encodeURIComponent(j.track));else history.replaceState(null,"",location.pathname+"?sl="+encodeURIComponent(d.slug)+"&done=1");}catch(_){}
+        try{window.zdRememberOrder&&window.zdRememberOrder(j,(d.company||{}).name||j.company||"");}catch(_){}
         j.offer=(j.lines||[]).map(l=>`${l.qty} × ${l.name}`).join(", ");
         F().renderThanks(root,j,d);
       }catch(x){err.textContent=x.message||t("zf_pub_err");err.hidden=false;b.disabled=false;b.textContent=t("zs_p_send");}
     });
   }
+  function zsCart(d){
+    const key="zd_cart_"+String(d.seller||d.company?.name||"x").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);
+    let st={cur:d.currency,lines:[],at:Date.now()};
+    try{const o=JSON.parse(localStorage.getItem(key)||"null");if(o&&Array.isArray(o.lines)&&o.cur===d.currency&&Date.now()-(o.at||0)<7*864e5)st=o;}catch(_){}
+    st.lines=(st.lines||[]).filter(l=>l&&typeof l.s==="string"&&/^[a-z0-9-]{3,60}$/.test(l.s)&&typeof l.id==="string"&&l.id.length<=64&&Number(l.q)>0&&isFinite(Number(l.p))).map(l=>({...l,q:Math.min(99,Math.floor(Number(l.q))),p:Number(l.p),m:Math.min(99,Number(l.m)||99),n:String(l.n||"").slice(0,200)})).slice(0,20);
+    const save=()=>{st.at=Date.now();try{if(st.lines.length)localStorage.setItem(key,JSON.stringify(st));else localStorage.removeItem(key);}catch(_){}};
+    const C={lines:st.lines,more:null,filter:{q:"",cat:""}};
+    C.others=slug=>st.lines.filter(l=>l.s!==slug);
+    C.sync=(dd,q)=>{const keep=st.lines.filter(l=>l.s!==dd.slug);const now=(dd.items||[]).filter(it=>(q[it.id]||0)>0).map(it=>({s:dd.slug,id:it.id,n:it.name,t:dd.title,p:it.price,q:q[it.id],m:dd.show_stock&&it.stock!=null?it.stock:99}));
+      st.lines=keep.concat(now).slice(0,20);C.lines=st.lines;save();};
+    C.clear=()=>{st.lines=[];C.lines=[];save();};
+    C.add=(l)=>{const ex=st.lines.find(x=>x.s===l.s&&x.id===l.id);if(ex)ex.q=Math.min(ex.m||99,ex.q+1);else{if(st.lines.length>=20)return false;st.lines.push({...l,q:1});}C.lines=st.lines;save();return true;};
+    C.setQ=(s_,id,qq)=>{const ex=st.lines.find(x=>x.s===s_&&x.id===id);if(!ex)return;if(qq<=0)st.lines=st.lines.filter(x=>x!==ex);else ex.q=Math.min(ex.m||99,qq);C.lines=st.lines;save();};
+    C.paint=(root,dd,upd)=>{
+      const box=root.querySelector("#zsp-cart");if(!box)return;
+      const ot=C.others(dd.slug);
+      if(!ot.length){box.hidden=true;box.innerHTML="";}
+      else{box.hidden=false;box.innerHTML=`<div class="zsp-cart-h">${IC("bag")}<b>${esc(t("zs_cart_also"))}</b></div>${ot.map(l=>`<div class="zsp-cl" data-s="${esc(l.s)}" data-id="${esc(l.id)}"><span class="zsp-cl-n">${esc(l.n)}<small>${esc(money(l.p,dd.currency))}</small></span><span class="zsp-q"><button type="button" data-cm="-1" aria-label="${esc(t("zs_p_less"))}">−</button><b>${l.q}</b><button type="button" data-cm="1" aria-label="${esc(t("zs_p_more"))}">+</button></span></div>`).join("")}<p class="zsp-cart-s">${esc(t("zs_cart_one"))}</p>`;
+        box.querySelectorAll(".zsp-cl").forEach(row=>row.querySelectorAll("[data-cm]").forEach(b=>b.addEventListener("click",()=>{const l=st.lines.find(x=>x.s===row.dataset.s&&x.id===row.dataset.id);if(!l)return;C.setQ(l.s,l.id,l.q+Number(b.dataset.cm));upd();})));}
+      C.paintMore(root,dd,upd);
+    };
+    C.paintMore=(root,dd,upd)=>{
+      const sec=root.querySelector("#zsp-more");if(!sec||!C.more)return;
+      const m=C.more;if(!(m.items||[]).length){sec.hidden=true;return;}
+      sec.hidden=false;
+      const fq=C.filter.q.trim().toLowerCase(),fc=C.filter.cat;
+      const vis=m.items.filter(it=>(!fc||it.category===fc)&&(!fq||(it.title+" "+(it.products||[]).map(p=>p.name).join(" ")).toLowerCase().includes(fq)));
+      const inCart=(it)=>st.lines.filter(l=>l.s===it.slug).reduce((a,l)=>a+l.q,0);
+      if(!sec.dataset.built){
+        sec.dataset.built="1";
+        sec.innerHTML=`<h2 class="zsp-more-h">${esc(tr("zs_more_t",{c:(dd.company||{}).name||""}))}</h2>
+          <div class="zsp-more-s"><input type="search" id="zsp-more-q" maxlength="60" placeholder="${esc(t("zs_more_search"))}" aria-label="${esc(t("zs_more_search"))}"></div>
+          ${(m.categories||[]).length?`<div class="zsp-more-c" role="group"><button type="button" class="on" data-cat="">${esc(t("zs_more_all"))}</button>${m.categories.map(c=>`<button type="button" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}
+          <div class="zsp-grid" id="zsp-grid"></div><p class="zsp-more-none" id="zsp-more-none" hidden>${esc(t("zs_more_none"))}</p>`;
+        const qi=sec.querySelector("#zsp-more-q");qi.addEventListener("input",()=>{C.filter.q=qi.value;C.paintMore(root,dd,upd);});
+        sec.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>{C.filter.cat=b.dataset.cat;sec.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("on",x===b));C.paintMore(root,dd,upd);}));
+      }
+      const grid=sec.querySelector("#zsp-grid");
+      grid.innerHTML=vis.map(it=>{const one=(it.products||[]).filter(p=>!p.soldout);const n=inCart(it);
+        const btn=it.soldout?`<span class="zsp-g-out">${esc(t("zs_p_soldout"))}</span>`:(one.length===1&&(it.products||[]).length===1?`<button type="button" class="zsp-g-add${n?" in":""}" data-add="${esc(it.slug)}">${esc(n?tr("zs_more_in",{n}):t("zs_more_add"))}</button>`:`<button type="button" class="zsp-g-add${n?" in":""}" data-open="${esc(it.slug)}">${esc(n?tr("zs_more_in",{n}):t("zs_more_choose"))}</button>`);
+        return `<div class="zsp-g${it.soldout?" out":""}"><button type="button" class="zsp-g-im" data-open="${esc(it.slug)}" aria-label="${esc(it.title)}">${it.cover?`<img src="${esc(apiRoot()+it.cover)}" alt="" loading="lazy">`:""}</button>
+          <div class="zsp-g-b"><b>${esc(it.title)}</b><div><span class="zsp-pr">${esc(money(it.price,m.currency))}</span>${it.old_price?` <s>${esc(money(it.old_price,m.currency))}</s>`:""}</div>${btn}</div></div>`;}).join("");
+      sec.querySelector("#zsp-more-none").hidden=vis.length>0;
+      grid.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{const it=m.items.find(x=>x.slug===b.dataset.add);if(!it)return;const p=(it.products||[]).find(x=>!x.soldout);if(!p)return;
+        if(!C.add({s:it.slug,id:p.id,n:p.name,t:it.title,p:p.price,m:p.stock!=null?p.stock:99})){try{showToast(t("zs_cart_full"),"error");}catch(_){}return;}
+        upd();try{showToast(tr("zs_cart_added",{n:p.name}),"success");}catch(_){}}));
+      grid.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>{const u="/?sl="+encodeURIComponent(b.dataset.open);try{history.pushState(null,"",u);}catch(_){location.href=u;return;}window.scrollTo(0,0);pubBoot();}));
+    };
+    C.loadMore=async(root,dd,upd)=>{
+      try{const r=await fetch(`${API_BASE}/public/p/${encodeURIComponent(dd.slug)}/more`);if(!r.ok)return;C.more=await r.json();}catch(_){return;}
+      if(!document.body.contains(root))return;
+      const valid=new Map();(C.more.items||[]).forEach(it=>(it.products||[]).forEach(p=>valid.set(it.slug+"|"+p.id,p)));
+      st.lines=st.lines.filter(l=>l.s===dd.slug||(valid.has(l.s+"|"+l.id)&&!valid.get(l.s+"|"+l.id).soldout));
+      st.lines.forEach(l=>{const p=valid.get(l.s+"|"+l.id);if(p&&l.s!==dd.slug){l.p=p.price;l.n=p.name;l.m=p.stock!=null?p.stock:99;l.q=Math.min(l.q,l.m||99);}});
+      C.lines=st.lines;save();upd();
+    };
+    return C;
+  }
+  if(!window.__zsPop){window.__zsPop=1;window.addEventListener("popstate",()=>{const q=new URLSearchParams(location.search);if(q.get("sl"))pubBoot();else if(q.get("suivi")&&window.zfPublicBoot)window.zfPublicBoot();});}
   async function pubBoot(){
     const q=new URLSearchParams(location.search);const slug=q.get("sl");
     if(!slug)return false;

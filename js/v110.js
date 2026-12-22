@@ -221,7 +221,7 @@ function zxAv(a,size){return typeof avatarHtml==="function"?avatarHtml(a&&a.avat
 function zxAudLbl(a){return t(a==="public"?"zx_p_aud_lbl_public":a==="me"?"zx_p_aud_lbl_me":"zx_p_aud_lbl_contacts");}
 function zxPostHtml(p){
   const media=(p.media||[]).filter(m=>m.url).map(m=>m.kind==="video"?`<video class="zx-pm" src="${esc(m.url)}" controls playsinline preload="metadata"></video>`
-    :`<button type="button" class="zx-pmb" onclick="zdPhotoViewer&&zdPhotoViewer(${esc(JSON.stringify(m.url))},'')" aria-label="${esc(t("zx_p_photo"))}"><img class="zx-pm" src="${esc(m.url)}" alt="" loading="lazy"></button>`).join("");
+    :`<button type="button" class="zx-pmb" onclick="zxPhotoOpen(this)" aria-label="${esc(t("zx_p_photo"))}"><img class="zx-pm" src="${esc(m.url)}" alt="" loading="lazy"></button>`).join("");
   return `<article class="zx-post" id="zxp-${esc(p.id)}" aria-label="${esc(p.author.name)}">
     <header><button type="button" class="zx-who" onclick="zxOpenPerson('${esc(p.author.id)}')">${zxAv(p.author,40)}<span><b>${esc(p.author.name)}</b><small>${esc(zxAgo(p.created_at))} · ${esc(zxAudLbl(p.audience))}</small></span></button>
       <button type="button" class="zx-ib" onclick="zxPostMenu('${esc(p.id)}',${p.mine?1:0})" aria-label="${esc(t("zp_more"))}">${zxIcon("dots",20)}</button></header>
