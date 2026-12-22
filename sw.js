@@ -1,22 +1,65 @@
-const CACHE_VERSION = "zd-v13.10.6";
-const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/favicon.png", "/css/app.css?v=13.10.6", "/css/v105.css?v=13.10.6", "/css/v109.css?v=13.10.6", "/css/v110.css?v=13.10.6", "/css/v111.css?v=13.10.6", "/css/v112.css?v=13.10.6", "/css/v113.css?v=13.10.6", "/css/v114.css?v=13.10.6", "/css/v115.css?v=13.10.6", "/css/v116.css?v=13.10.6", "/css/v117.css?v=13.10.6", "/css/v118.css?v=13.10.6", "/css/v119.css?v=13.10.6", "/css/v1110.css?v=13.10.6", "/css/v120.css?v=13.10.6", "/css/v130.css?v=13.10.6", "/css/v131.css?v=13.10.6", "/css/v132.css?v=13.10.6", "/css/v133.css?v=13.10.6", "/css/v136.css?v=13.10.6", "/css/icons.css?v=13.10.6", "/css/icons.woff2?v=13.10.6", "/css/icons-x.woff2?v=13.10.6", "/js/vendor/qrcode.min.js?v=13.10.6", "/js/base-1.js?v=13.10.6", "/js/securite-roles.js?v=13.10.6", "/js/hors-ligne.js?v=13.10.6", "/js/facturation.js?v=13.10.6", "/js/stock-caisse.js?v=13.10.6", "/js/rh-paie.js?v=13.10.6", "/js/compta-ohada.js?v=13.10.6", "/js/marketing.js?v=13.10.6", "/js/plateforme.js?v=13.10.6", "/js/accueil-aide.js?v=13.10.6", "/js/import.js?v=13.10.6", "/js/achats.js?v=13.10.6", "/js/relances-auto.js?v=13.10.6", "/js/boutique.js?v=13.10.6", "/js/projets.js?v=13.10.6", "/js/immobilisations-rapports.js?v=13.10.6", "/js/rendez-vous.js?v=13.10.6", "/js/cabinet.js?v=13.10.6", "/js/listes.js?v=13.10.6", "/js/juridique.js?v=13.10.6", "/js/contacts-confidentialite.js?v=13.10.6", "/js/secteurs.js?v=13.10.6", "/js/restaurant.js?v=13.10.6", "/js/bar.js?v=13.10.6", "/js/froid.js?v=13.10.6", "/js/hotel.js?v=13.10.6", "/js/salon.js?v=13.10.6", "/js/commerce.js?v=13.10.6", "/js/commandes.js?v=13.10.6", "/js/abonnements.js?v=13.10.6", "/js/coeur-1.js?v=13.10.6", "/js/coeur-2.js?v=13.10.6", "/js/coeur-3.js?v=13.10.6", "/js/v93.js?v=13.10.6", "/js/bar-fiche.js?v=13.10.6", "/js/ecole.js?v=13.10.6", "/js/pointage.js?v=13.10.6", "/js/espaces.js?v=13.10.6", "/js/reductions.js?v=13.10.6", "/js/premiers-reglages.js?v=13.10.6", "/js/annuaire.js?v=13.10.6", "/js/notifs.js?v=13.10.6", "/js/appels.js?v=13.10.6", "/js/comptes.js?v=13.10.6", "/js/messagerie.js?v=13.10.6", "/js/paiement.js?v=13.10.6", "/js/securite-v99.js?v=13.10.6", "/js/verrou-v100.js?v=13.10.6", "/js/apparence-v100.js?v=13.10.6", "/js/reset-v101.js?v=13.10.6", "/js/v102.js?v=13.10.6", "/js/v103.js?v=13.10.6", "/js/v1031.js?v=13.10.6", "/js/promos-v1031.js?v=13.10.6", "/js/v1032.js?v=13.10.6", "/js/garage.js?v=13.10.6", "/js/v105-base.js?v=13.10.6", "/js/v105-pages.js?v=13.10.6", "/js/v105-resto.js?v=13.10.6", "/js/v105-bar.js?v=13.10.6", "/js/v105-hotel.js?v=13.10.6", "/js/v105-commerce.js?v=13.10.6", "/js/v105-froid-ecole.js?v=13.10.6", "/js/v105-extras.js?v=13.10.6", "/js/v105-reset.js?v=13.10.6", "/js/v106-fichiers.js?v=13.10.6", "/js/v106-vocal.js?v=13.10.6", "/js/v106-permissions.js?v=13.10.6", "/js/v106-onboarding.js?v=13.10.6", "/js/v106-ecran.js?v=13.10.6", "/js/v106-retour.js?v=13.10.6", "/js/v106-hors-ligne.js?v=13.10.6", "/js/v106-plus.js?v=13.10.6", "/js/v107-messages.js?v=13.10.6", "/js/v107-ephemere.js?v=13.10.6", "/js/v107-video.js?v=13.10.6", "/js/v107-clients.js?v=13.10.6", "/js/v107-notif.js?v=13.10.6", "/js/v108-paiements.js?v=13.10.6", "/js/v108-acces.js?v=13.10.6", "/js/v108-pme.js?v=13.10.6", "/js/v109-parcours.js?v=13.10.6", "/js/v110.js?v=13.10.6", "/js/v111.js?v=13.10.6", "/js/v112.js?v=13.10.6", "/js/v113.js?v=13.10.6", "/js/v114.js?v=13.10.6", "/js/v115.js?v=13.10.6", "/js/v116.js?v=13.10.6", "/js/v117.js?v=13.10.6", "/js/v118.js?v=13.10.6", "/js/v119.js?v=13.10.6", "/js/v1110.js?v=13.10.6", "/js/v120-plans.js?v=13.10.6", "/js/v120-forms.js?v=13.10.6", "/js/v120-prospects.js?v=13.10.6", "/js/v130-sales.js?v=13.10.6", "/js/v131-retour.js?v=13.10.6", "/js/v132-protection.js?v=13.10.6", "/js/v136-livreurs.js?v=13.10.6", "/js/v139-dashboard.js?v=13.10.6", "/js/v13102-itineraire.js?v=13.10.6", "/js/v13103-inscription.js?v=13.10.6", "/js/v13104-appels.js?v=13.10.6", "/js/v13106-envois.js?v=13.10.6", "/reponse.html", "/js/reponse.js?v=13.10.6", "/js/i18n/fr.js?v=13.10.6"];
+const CACHE_VERSION = "zd-v13.10.8";
+const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/favicon.png", "/css/app.css?v=13.10.8", "/css/v105.css?v=13.10.8", "/css/v109.css?v=13.10.8", "/css/v110.css?v=13.10.8", "/css/v111.css?v=13.10.8", "/css/v112.css?v=13.10.8", "/css/v113.css?v=13.10.8", "/css/v114.css?v=13.10.8", "/css/v115.css?v=13.10.8", "/css/v116.css?v=13.10.8", "/css/v117.css?v=13.10.8", "/css/v118.css?v=13.10.8", "/css/v119.css?v=13.10.8", "/css/v1110.css?v=13.10.8", "/css/v120.css?v=13.10.8", "/css/v130.css?v=13.10.8", "/css/v131.css?v=13.10.8", "/css/v132.css?v=13.10.8", "/css/v133.css?v=13.10.8", "/css/v136.css?v=13.10.8", "/css/icons.css?v=13.10.8", "/css/icons.woff2?v=13.10.8", "/css/icons-x.woff2?v=13.10.8", "/js/vendor/qrcode.min.js?v=13.10.8", "/js/base-1.js?v=13.10.8", "/js/securite-roles.js?v=13.10.8", "/js/hors-ligne.js?v=13.10.8", "/js/facturation.js?v=13.10.8", "/js/stock-caisse.js?v=13.10.8", "/js/rh-paie.js?v=13.10.8", "/js/compta-ohada.js?v=13.10.8", "/js/marketing.js?v=13.10.8", "/js/plateforme.js?v=13.10.8", "/js/accueil-aide.js?v=13.10.8", "/js/import.js?v=13.10.8", "/js/achats.js?v=13.10.8", "/js/relances-auto.js?v=13.10.8", "/js/boutique.js?v=13.10.8", "/js/projets.js?v=13.10.8", "/js/immobilisations-rapports.js?v=13.10.8", "/js/rendez-vous.js?v=13.10.8", "/js/cabinet.js?v=13.10.8", "/js/listes.js?v=13.10.8", "/js/juridique.js?v=13.10.8", "/js/contacts-confidentialite.js?v=13.10.8", "/js/secteurs.js?v=13.10.8", "/js/restaurant.js?v=13.10.8", "/js/bar.js?v=13.10.8", "/js/froid.js?v=13.10.8", "/js/hotel.js?v=13.10.8", "/js/salon.js?v=13.10.8", "/js/commerce.js?v=13.10.8", "/js/commandes.js?v=13.10.8", "/js/abonnements.js?v=13.10.8", "/js/coeur-1.js?v=13.10.8", "/js/coeur-2.js?v=13.10.8", "/js/coeur-3.js?v=13.10.8", "/js/v93.js?v=13.10.8", "/js/bar-fiche.js?v=13.10.8", "/js/ecole.js?v=13.10.8", "/js/pointage.js?v=13.10.8", "/js/espaces.js?v=13.10.8", "/js/reductions.js?v=13.10.8", "/js/premiers-reglages.js?v=13.10.8", "/js/annuaire.js?v=13.10.8", "/js/notifs.js?v=13.10.8", "/js/appels.js?v=13.10.8", "/js/comptes.js?v=13.10.8", "/js/messagerie.js?v=13.10.8", "/js/paiement.js?v=13.10.8", "/js/securite-v99.js?v=13.10.8", "/js/verrou-v100.js?v=13.10.8", "/js/apparence-v100.js?v=13.10.8", "/js/reset-v101.js?v=13.10.8", "/js/v102.js?v=13.10.8", "/js/v103.js?v=13.10.8", "/js/v1031.js?v=13.10.8", "/js/promos-v1031.js?v=13.10.8", "/js/v1032.js?v=13.10.8", "/js/garage.js?v=13.10.8", "/js/v105-base.js?v=13.10.8", "/js/v105-pages.js?v=13.10.8", "/js/v105-resto.js?v=13.10.8", "/js/v105-bar.js?v=13.10.8", "/js/v105-hotel.js?v=13.10.8", "/js/v105-commerce.js?v=13.10.8", "/js/v105-froid-ecole.js?v=13.10.8", "/js/v105-extras.js?v=13.10.8", "/js/v105-reset.js?v=13.10.8", "/js/v106-fichiers.js?v=13.10.8", "/js/v106-vocal.js?v=13.10.8", "/js/v106-permissions.js?v=13.10.8", "/js/v106-onboarding.js?v=13.10.8", "/js/v106-ecran.js?v=13.10.8", "/js/v106-retour.js?v=13.10.8", "/js/v106-hors-ligne.js?v=13.10.8", "/js/v106-plus.js?v=13.10.8", "/js/v107-messages.js?v=13.10.8", "/js/v107-ephemere.js?v=13.10.8", "/js/v107-video.js?v=13.10.8", "/js/v107-clients.js?v=13.10.8", "/js/v107-notif.js?v=13.10.8", "/js/v108-paiements.js?v=13.10.8", "/js/v108-acces.js?v=13.10.8", "/js/v108-pme.js?v=13.10.8", "/js/v109-parcours.js?v=13.10.8", "/js/v110.js?v=13.10.8", "/js/v111.js?v=13.10.8", "/js/v112.js?v=13.10.8", "/js/v113.js?v=13.10.8", "/js/v114.js?v=13.10.8", "/js/v115.js?v=13.10.8", "/js/v116.js?v=13.10.8", "/js/v117.js?v=13.10.8", "/js/v118.js?v=13.10.8", "/js/v119.js?v=13.10.8", "/js/v1110.js?v=13.10.8", "/js/v120-plans.js?v=13.10.8", "/js/v120-forms.js?v=13.10.8", "/js/v120-prospects.js?v=13.10.8", "/js/v130-sales.js?v=13.10.8", "/js/v131-retour.js?v=13.10.8", "/js/v132-protection.js?v=13.10.8", "/js/v136-livreurs.js?v=13.10.8", "/js/v139-dashboard.js?v=13.10.8", "/js/v13102-itineraire.js?v=13.10.8", "/js/v13103-inscription.js?v=13.10.8", "/js/v13104-appels.js?v=13.10.8", "/js/v13106-envois.js?v=13.10.8", "/js/v13107-formules.js?v=13.10.8", "/js/v13108-publier.js?v=13.10.8", "/reponse.html", "/js/reponse.js?v=13.10.8", "/js/i18n/fr.js?v=13.10.8"];
 const CDN_HOSTS = ["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];
+
+function zdCritical(url) {
+  return url === "/" || url === "/index.html" || url.startsWith("/css/") || url.startsWith("/js/");
+}
+
+async function zdFetchOk(url, tries) {
+  let last = null;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const response = await fetch(new Request(url, { cache: url.includes("?v=") ? "default" : "reload" }));
+      if (response && response.ok) {
+        if (url.endsWith(".css") || url.includes(".css?")) {
+          const text = await response.clone().text();
+          if (text.length < 20) throw new Error("css vide");
+        }
+        return response;
+      }
+      last = new Error("HTTP " + (response && response.status));
+    } catch (e) {
+      last = e;
+    }
+    await new Promise((r) => setTimeout(r, 800 * (i + 1)));
+  }
+  throw last || new Error("échec");
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_VERSION);
-    await Promise.all(APP_SHELL.map((url) => cache.add(new Request(url, { cache: url.includes("?v=") ? "default" : "reload" })).catch(() => null)));
+    const results = await Promise.all(APP_SHELL.map(async (url) => {
+      try {
+        const response = await zdFetchOk(url, zdCritical(url) ? 3 : 1);
+        await cache.put(url === "/" ? "/" : url, response);
+        return true;
+      } catch (e) {
+        return !zdCritical(url);
+      }
+    }));
+    if (results.some((ok) => !ok)) {
+      await caches.delete(CACHE_VERSION);
+      throw new Error("Mise à jour incomplète : l'ancienne version reste active");
+    }
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith("zd-") && k !== CACHE_VERSION).map((k) => caches.delete(k)));
+    const keys = (await caches.keys()).filter((k) => k.startsWith("zd-v") && k !== CACHE_VERSION);
+    const keep = keys.length ? keys[keys.length - 1] : null;
+    await Promise.all(keys.filter((k) => k !== keep).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
+
+async function zdAnyCached(request) {
+  const own = await caches.open(CACHE_VERSION);
+  return (await own.match(request)) || (await own.match(request, { ignoreSearch: true })) || (await caches.match(request, { ignoreSearch: true })) || null;
+}
 
 async function networkFirst(request) {
   const cache = await caches.open(CACHE_VERSION);
@@ -28,10 +71,10 @@ async function networkFirst(request) {
     return response;
   } catch (e) {
     if (!isApp) {
-      const page = await cache.match(request, { ignoreSearch: true });
+      const page = (await cache.match(request, { ignoreSearch: true })) || (await caches.match(request, { ignoreSearch: true }));
       if (page) return page;
     }
-    return (await cache.match("/index.html")) || (await cache.match("/")) || Response.error();
+    return (await cache.match("/index.html")) || (await cache.match("/")) || (await caches.match("/index.html")) || (await caches.match("/")) || Response.error();
   }
 }
 
@@ -41,10 +84,13 @@ async function cacheFirst(request) {
   if (cached) return cached;
   try {
     const response = await fetch(request);
-    if (response && response.ok) cache.put(request, response.clone());
-    return response;
+    if (response && response.ok) {
+      cache.put(request, response.clone());
+      return response;
+    }
+    return (await zdAnyCached(request)) || response;
   } catch (e) {
-    return (await cache.match(request, { ignoreSearch: true })) || Response.error();
+    return (await zdAnyCached(request)) || Response.error();
   }
 }
 
